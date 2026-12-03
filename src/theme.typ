@@ -89,7 +89,7 @@
     // Non-scaled properties
     tick-count: 5,
     tick-digits: auto,  // auto-detect from step size, or set to int for explicit control
-    number-format: "auto",
+    number-format: "auto",  // "auto", "si", "comma", "plain", "percent", or (v, digits: ..) => str | content
     axis-stroke: 0.5pt + black,
     grid-stroke: 0.5pt + luma(230),
     show-grid: false,

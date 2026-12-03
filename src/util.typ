@@ -201,12 +201,15 @@
 ///
 /// - val (int, float): Number to format
 /// - digits (int): Decimal places to round to
-/// - mode (str): Format mode: `"auto"`, `"comma"`, `"si"`, `"plain"`, or `"percent"`
+/// - mode (str, function): Format mode: `"auto"`, `"comma"`, `"si"`, `"plain"`, or
+///   `"percent"`; or a function `(val, digits: ..) => str | content` that does
+///   the formatting itself (it receives `digits` as given)
 /// - step (none, int, float): Tick step, when formatting axis ticks. In SI
 ///   mode it sets the decimals so adjacent ticks stay distinct (10.05k, not
 ///   two "10.1k"); without it SI values get one decimal.
-/// -> str
+/// -> str, content
 #let format-number(val, digits: 1, mode: "auto", step: none) = {
+  if type(mode) == function { return mode(val, digits: digits) }
   let abs-val = calc.abs(val)
   let rounded = calc.round(val, digits: digits)
 

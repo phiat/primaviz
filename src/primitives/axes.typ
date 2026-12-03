@@ -392,8 +392,10 @@
 
 /// Compact text for a data value shown beside a mark: values from 10 000 up
 /// are abbreviated the way the axis ticks are (`15k`, `1.5M`); smaller values
-/// are shown as given.
+/// are shown as given. A function `number-format` formats every number, with
+/// `digits: auto`.
 #let value-text(v, t) = {
+  if type(t.number-format) == function and (type(v) == int or type(v) == float) { return (t.number-format)(v, digits: auto) }
   if (type(v) == int or type(v) == float) and calc.abs(v) >= 10000 and t.number-format == "auto" {
     format-number(v, digits: 1, mode: "auto")
   } else { v }
@@ -402,7 +404,8 @@
 /// that are short of room: `12.3456` becomes `12.3` (3 digits) or `12` (2), `85200`
 /// becomes `85.2k` or `85k`, `0.012345` becomes `0.0123` or `0.012`. Whole numbers
 /// below 10 000 are kept whole, whatever `sig` says. Values that are not numbers
-/// are returned as they are.
+/// are returned as they are. A function `number-format` formats every number,
+/// with `digits: auto`, whatever `sig` says.
 ///
 /// - v (int, float, any): The value
 /// - t (dictionary): Resolved theme
@@ -411,6 +414,7 @@
 #let compact-text(v, t, sig: 3) = {
   if type(v) != int and type(v) != float { return v }
   let a = calc.abs(v)
+  if type(t.number-format) == function { return (t.number-format)(v, digits: auto) }
   if a == 0 { return "0" }
   let (scale, suffix) = if t.number-format != "auto" and t.number-format != "si" { (1, "") }
     else if a >= 1000000000 { (1000000000, "B") }

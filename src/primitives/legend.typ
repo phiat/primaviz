@@ -134,10 +134,11 @@
 
 // The end labels of a gradient legend, their type size and the width the legend
 // takes. Numbers print to one decimal, large ones in the compact form of tick labels
-// (`1.5B`); a label wider than the bar and its margin shrinks (to 5pt at most), and
-// when even that does not fit the legend is as wide as its widest label.
+// (`1.5B`), all of them as a function `number-format` says; a label wider than the
+// bar and its margin shrinks (to 5pt at most), and when even that does not fit the
+// legend is as wide as its widest label.
 #let _gradient-parts(min-val, max-val, theme, bar-width) = {
-  let label(v) = if (type(v) == int or type(v) == float) and calc.abs(v) >= 10000 { value-text(v, theme) }
+  let label(v) = if (type(v) == int or type(v) == float) and (calc.abs(v) >= 10000 or type(theme.number-format) == function) { value-text(v, theme) }
     else if type(v) == int or type(v) == float { calc.round(v, digits: 1) } else { v }
   let (hi, lo) = (label(max-val), label(min-val))
   let widest(sz) = calc.max(measure(text(size: sz)[#hi]).width, measure(text(size: sz)[#lo]).width)
