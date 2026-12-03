@@ -3,7 +3,7 @@
 #import "../validate.typ": validate-series-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/layout.typ": resolve-size, spread-labels
 #import "../primitives/paths.typ": draw-polyline
 
@@ -74,7 +74,7 @@
     y: value-axis(rank-axis.min, rank-axis.max, ticks: rank-axis, inset: inset-y, labelled: not show-labels),
     axis-lines: (x: false, y: false),
     title: title, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend and not show-labels, swatch-type: "line", fit-width: true, max-width: legend-max-width(width, t)),
+    legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend and not show-labels, swatch-type: "line"),
     reserve: (left: calc.max(0pt, name-room - marker - 2pt), right: calc.max(0pt, name-room - marker - 2pt)),
     p => {
       let (px, py) = (p.px, p.py)

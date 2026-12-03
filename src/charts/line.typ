@@ -4,7 +4,7 @@
 #import "../validate.typ": validate-simple-data, validate-series-data, validate-line-style
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis, fit-label-size, value-text
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/layout.typ": resolve-size, pin
 #import "../primitives/paths.typ": round-stroke
 
@@ -269,7 +269,7 @@
     x: category-axis(labels, title: x-label, mode: "points", inset: inset),
     y: value-axis(calc.min(..all-values), calc.max(..all-values), title: y-label, inset: inset),
     title: title, extra-legend-separation: extra-legend-separation, annotations: annotations,
-    legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, swatch-type: "line", fit-width: true, max-width: legend-max-width(width, t)),
+    legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend, swatch-type: "line"),
     p => {
       let (px, py) = (p.px, p.py)
       for (si, s) in series.enumerate() {

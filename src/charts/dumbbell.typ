@@ -3,7 +3,7 @@
 #import "../util.typ": nonzero, nice-ticks
 #import "../validate.typ": validate-dumbbell-data
 #import "../primitives/container.typ": chart-container
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/layout.typ": resolve-size, max-text-width
 #import "../primitives/rows.typ": row-layout, row-y, end-reserves, end-label, row-value-size, value-str, linear-x-ticks, draw-x-axis, x-axis-extent, tick-label-width
 
@@ -86,9 +86,9 @@
 
   // The legend keys the marks, so its swatches are the dots' size (the theme's
   // `legend-swatch-size`; `legend-swatch-size()` caps it at 3/4 of the legend text)
-  let legend-content = draw-legend-auto(
+  let legend-content = series-legend(
     ((name: start-label, color: start-color), (name: end-label-name, color: end-color)),
-    (..t, legend-swatch-size: dot-d), swatch-type: "circle", fit-width: true, max-width: legend-max-width(width, t),
+    (..t, legend-swatch-size: dot-d), width, swatch-type: "circle",
   )
 
   chart-container(width, height, title, t, legend: legend-content, extra-legend-separation: extra-legend-separation)[

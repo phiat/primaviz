@@ -132,6 +132,20 @@
   }
 }
 
+/// The legend of a series chart: `draw-legend-auto` with a side legend sized to its
+/// widest entry and entries cut to `legend-max-width(width, theme)`.
+///
+/// - entries (array): Legend entries, strings or dicts with `name` (and optional `color`)
+/// - theme (dictionary): Resolved theme. A copy with a changed key (for example `legend-swatch-size`) styles this legend only
+/// - width (length): Chart width
+/// - show-legend (bool): Master toggle; when false nothing is rendered
+/// - swatch-type (str): `"box"`, `"line"`, or `"circle"`
+/// -> content, none
+#let series-legend(entries, theme, width, show-legend: true, swatch-type: "box") = draw-legend-auto(
+  entries, theme, show-legend: show-legend, swatch-type: swatch-type,
+  fit-width: true, max-width: legend-max-width(width, theme),
+)
+
 // The end labels of a gradient legend, their type size and the width the legend
 // takes. Numbers print to one decimal, large ones in the compact form of tick labels
 // (`1.5B`), all of them as a function `number-format` says; a label wider than the
