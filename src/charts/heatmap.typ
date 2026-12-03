@@ -3,6 +3,7 @@
 #import "../util.typ": heat-color, nonzero, contrast-text, format-label
 #import "../validate.typ": validate-heatmap-data, validate-calendar-data, validate-correlation-data
 #import "../primitives/container.typ": chart-container, container-inset
+#import "../primitives/title.typ": subtitle-size
 #import "../primitives/layout.typ": text-width, text-height
 #import "../primitives/matrix.typ": matrix-layout, cell-label-size
 #import "../primitives/legend.typ": draw-gradient-legend, gradient-legend-width
@@ -48,7 +49,7 @@
   let key-y = lay.gy + (grid-h - key-h) / 2
 
   let value-size = if show-values {
-    cell-label-size(values.flatten().map(v => format-label(v, t, str(calc.round(v, digits: digits)))), cell, cell, t)
+    cell-label-size(values.flatten().map(v => format-label(v, t, str(calc.round(v, digits: digits)), digits: digits)), cell, cell, t)
   } else { none }
 
   chart-container(body-w, body-h, title, t, subtitle: subtitle, radius: radius)[
@@ -69,7 +70,7 @@
           for (j, v) in row.enumerate() {
             place(left + top, dx: lay.gx + j * cell, dy: lay.gy + i * cell,
               box(width: cell, height: cell, align(center + horizon,
-                text(size: value-size, fill: contrast-text(fills.at(i).at(j), theme: t))[#format-label(v, t, calc.round(v, digits: digits))])))
+                text(size: value-size, fill: contrast-text(fills.at(i).at(j), theme: t))[#format-label(v, t, calc.round(v, digits: digits), digits: digits)])))
           }
         }
       }
@@ -85,7 +86,7 @@
 /// Renders a heatmap grid with color-coded cells.
 ///
 /// - data (dictionary): Dict with `rows` (row labels), `cols` (column labels), and `values` (2D array)
-/// - cell-size (length): Width and height of each cell
+/// - cell-size (auto, length): Width and height of each cell; `auto` is the theme's `cell-size`
 /// - title (none, content): Optional chart title
 /// - show-values (bool): Display numeric values inside cells
 /// - palette (str, array): Color palette name or array of color stops. Append `"-r"` to reverse named palettes.
@@ -136,6 +137,7 @@
 /// - data (dictionary): Dict with `dates` (array of `"YYYY-MM-DD"` strings) and `values` (array of numbers)
 /// - cell-size (length): Size of each day cell
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - palette (str, array): Color palette name or array of color stops
 /// - show-month-labels (bool): Display month labels above the grid
 /// - show-day-labels (bool): Display day-of-week labels on the left
@@ -146,6 +148,7 @@
   data,
   cell-size: 12pt,
   title: none,
+  subtitle: none,
   palette: "heat",
   show-month-labels: true,
   show-day-labels: true,
@@ -204,12 +207,13 @@
   let key-labels = (text-width("Less", lbl-size), text-width("More", lbl-size))
   let key-w = key-labels.at(0) + key-labels.at(1) + 5 * cell + 2 * t.label-offset
   let title-w = if title != none { text-width(title, t.title-size, weight: t.title-weight) } else { 0pt }
-  // Wide enough for the key and title too, so short ranges don't wrap them
-  let body-w = calc.max(day-w + grid-w, key-w, title-w)
+  let subtitle-w = if subtitle != none { text-width(subtitle, subtitle-size(t)) } else { 0pt }
+  // Wide enough for the key, title and subtitle too, so short ranges don't wrap them
+  let body-w = calc.max(day-w + grid-w, key-w, title-w, subtitle-w)
   let x0 = (body-w - day-w - grid-w) / 2  // centres the grid
   let body-h = month-h + grid-h + key-gap + inner
 
-  align(center, chart-container(body-w, body-h, title, t)[
+  align(center, chart-container(body-w, body-h, title, t, subtitle: subtitle)[
     #box(width: body-w, height: body-h)[
       // Month names above the week that starts them, skipping any that would
       // touch the previous one
@@ -266,8 +270,9 @@
 /// Renders a correlation matrix as a symmetric heatmap with configurable palette.
 ///
 /// - data (dictionary): Dict with `labels` and `values` (2D symmetric array, -1 to 1 range)
-/// - cell-size (length): Width and height of each cell
+/// - cell-size (auto, length): Width and height of each cell; `auto` is the golden ratio times the theme's `cell-size`
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display correlation values inside cells
 /// - palette (str, array): Color palette name or array of color stops. Append `"-r"` to reverse named palettes.
 /// - show-legend (bool): Show color scale legend
@@ -278,6 +283,7 @@
   data,
   cell-size: auto,
   title: none,
+  subtitle: none,
   show-values: true,
   palette: "coolwarm",
   show-legend: true,
@@ -294,7 +300,7 @@
     cell-size, palette, reverse, show-values, show-legend,
     // Correlation range [-1, +1] maps onto the palette's 0..1
     v => (calc.max(-1, calc.min(1, v)) + 1) / 2, -1, 1, 2,
-    title, none, 0pt,
+    title, subtitle, 0pt,
   )
   })
 }

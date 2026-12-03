@@ -12,9 +12,10 @@
 /// Uses a squarified layout algorithm for visually balanced aspect ratios.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display value labels inside rectangles
 /// - gap (length): Gap between rectangles
 /// - theme (none, dictionary): Theme overrides
@@ -24,6 +25,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-values: true,
   gap: 1.5pt,
   theme: none,
@@ -165,7 +167,7 @@
     rects
   }
 
-  chart-container(width, height, title, t)[
+  chart-container(width, height, title, t, subtitle: subtitle)[
     #box(width: width, height: height)[
       #for r in layout-rects {
         let i = r.idx

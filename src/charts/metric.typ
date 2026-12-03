@@ -1,8 +1,7 @@
 // metric.typ - Dashboard KPI tiles with big number, label, delta, and optional sparkline
 #import "../theme.typ": _resolve-ctx, _page-color
-#import "../util.typ": format-number, format-label, format-percent
-#import "../primitives/layout.typ": resolve-size
-#import "../primitives/polar-labels.typ": fit-text-size, legible
+#import "../util.typ": format-number, format-label, format-percent, legible
+#import "../primitives/layout.typ": resolve-size, fit-text-size
 #import "../primitives/status.typ": status-colors
 #import "sparkline.typ": sparkline
 
@@ -13,7 +12,7 @@
   } else if format != none {
     format-number(value, mode: format)
   } else {
-    format-label(value, t, format-number(value))
+    format-label(value, t, format-number(value), digits: 1)
   }
   if suffix != none { shown + suffix } else { shown }
 }
@@ -104,7 +103,7 @@
 ///
 /// - metrics (array): Array of dictionaries, each passed as arguments to `metric-card`.
 ///   Keys: `value`, `label`, and optionally `delta`, `trend`, `format`.
-/// - width (length): Total row width
+/// - width (length, ratio, relative): Total row width
 /// - gap (length): Space between cards
 /// - theme (none, dictionary): Theme overrides
 /// -> content

@@ -2,6 +2,7 @@
 #import "../theme.typ": _resolve-ctx, get-color
 #import "../validate.typ": validate-slope-data
 #import "../primitives/container.typ": chart-container
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/layout.typ": resolve-size, text-width, text-height, fit-font-size, spread-labels
 #import "../primitives/rows.typ": value-str
 
@@ -14,9 +15,10 @@
 ///
 /// - data (dictionary): Must contain `labels`, `start-values`, `end-values`,
 ///   and optionally `start-label` and `end-label`.
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - dot-size (auto, length): Diameter of endpoint dots; `auto` scales with the theme's `base-size` (0.75x, 6pt in the default theme)
 /// - line-width (auto, length): Stroke width of connecting lines; `auto` uses the theme's `stroke-thick`
 /// - show-values (bool): Display numeric values next to dots
@@ -27,6 +29,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   dot-size: auto,
   line-width: auto,
   show-values: true,
@@ -103,7 +106,7 @@
 
   let axis-stroke = t.stroke-thin + t.text-color-light.transparentize(50%)
 
-  chart-container(width, height, title, t)[
+  chart-container(width, height, title, t, subtitle: subtitle)[
     #box(width: width, height: height)[
       // Headers
       #for (x, name) in ((axis-x-left, start-label), (axis-x-right, end-label)) {
@@ -120,8 +123,8 @@
         let color = get-color(t, i)
         let (y0, y1) = (ys-start.at(i), ys-end.at(i))
         place(left + top, line(start: (axis-x-left, y0), end: (axis-x-right, y1), stroke: line-width + color))
-        place(left + top, dx: axis-x-left - dot-r, dy: y0 - dot-r, circle(radius: dot-r, fill: color, stroke: t.marker-stroke))
-        place(left + top, dx: axis-x-right - dot-r, dy: y1 - dot-r, circle(radius: dot-r, fill: color, stroke: t.marker-stroke))
+        place-dot(axis-x-left, y0, dot-r, fill: color, stroke: t.marker-stroke)
+        place-dot(axis-x-right, y1, dot-r, fill: color, stroke: t.marker-stroke)
 
         // Left label, right-aligned against its axis
         let (yl, yr) = (ly-start.at(i), ly-end.at(i))

@@ -3,6 +3,7 @@
 #import "../validate.typ": validate-timeline-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size
+#import "../primitives/paths.typ": place-dot
 
 /// Renders a vertical event timeline — a series of dated events along a
 /// central vertical line, alternating left and right for visual variety.
@@ -15,9 +16,10 @@
 /// - data (dictionary): Must contain `events` array. Each event is a dict with
 ///   `date` (str), `title` (str), and optional `description` (str) and
 ///   `category` (str) for color coding.
-/// - width (length): Chart width
+/// - width (auto, length, ratio, relative): Chart width
 /// - event-gap (auto, length): Vertical spacing between events; `auto` scales with the theme's `base-size` (7.5x, 60pt in the default theme)
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - marker-size (auto, length): Diameter of event marker circles; `auto` scales with the theme's `base-size` (1.5x, 12pt in the default theme)
 /// - theme (none, dictionary): Theme overrides
 /// -> content
@@ -26,6 +28,7 @@
   width: auto,
   event-gap: auto,
   title: none,
+  subtitle: none,
   marker-size: auto,
   theme: none,
 ) = context {
@@ -81,7 +84,7 @@
   }
   let chart-height = ys.last() + calc.max(blocks.last().h / 2, marker-size / 2) + 20pt
 
-  chart-container(width, chart-height, title, t)[
+  chart-container(width, chart-height, title, t, subtitle: subtitle)[
     #box(width: width, height: chart-height)[
       // Central vertical line (spine)
       #place(left + top, dx: center-x, dy: 10pt,
@@ -100,8 +103,7 @@
           line(start: (0pt, 0pt), end: (arm-length, 0pt), stroke: t.stroke-thin + t.text-color-light))
 
         // Marker on the spine
-        place(left + top, dx: center-x - marker-size / 2, dy: y-pos - marker-size / 2,
-          circle(radius: marker-size / 2, fill: get-color(t, color-idx), stroke: t.marker-stroke))
+        place-dot(center-x, y-pos, marker-size / 2, fill: get-color(t, color-idx), stroke: t.marker-stroke)
 
         let text-x = if is-left { margin } else { center-x + arm-length + text-gap }
         place(left + top, dx: text-x, dy: y-pos - blocks.at(i).h / 2, blocks.at(i).body)

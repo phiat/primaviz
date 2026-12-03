@@ -29,6 +29,7 @@
 /// - size (dictionary): Available region from `layout(size => ...)`
 /// - t (dictionary): Resolved theme
 /// - title (none, content): Chart title
+/// - subtitle (none, content): Chart subtitle
 /// - x-label (none, content): Value axis title
 /// - y-label (none, content): Category axis title
 /// - annotations (none, array): Annotation descriptors
@@ -46,6 +47,7 @@
   size,
   t,
   title: none,
+  subtitle: none,
   x-label: none,
   y-label: none,
   annotations: none,
@@ -88,7 +90,7 @@
   let x-of(v) = x0 + (v - alo) / span * lay.plot-w
   let vsize = if show-values { fit-row-size(lay.row-h, t.value-label-size) }
 
-  chart-container(width, height, title, t, extra-legend-separation: extra-legend-separation,
+  chart-container(width, height, title, t, extra-legend-separation: extra-legend-separation, subtitle: subtitle,
     box(width: width, height: height, place(left + top, dx: band, box(width: inner-w, height: height, {
       draw-x-axis(linear-x-ticks(nt, alo, ahi, x0, x1, t), lay.y1, t, x0: x0, x1: x1, grid-top: lay.y0, title: x-label)
       // The zero line is the category axis

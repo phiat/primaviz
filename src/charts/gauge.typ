@@ -1,13 +1,13 @@
 // gauge.typ - Gauge/dial and progress indicators
 #import "../theme.typ": _resolve-ctx, get-color, _shade
-#import "../util.typ": nonzero, clamp, normalize-data, format-percent, format-label
+#import "../util.typ": nonzero, clamp, normalize-data, format-percent, format-label, own-digits, contrast-text
 #import "../validate.typ": validate-number, validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/title.typ": draw-title
 #import "../primitives/polar.typ": place-wedge, place-arc-band, separator-stroke
-#import "../primitives/polar-labels.typ": label-ink, fit-text-size
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/radial.typ": title-for-size
-#import "../primitives/layout.typ": resolve-size
+#import "../primitives/layout.typ": resolve-size, fit-text-size
 
 // A theme with a background (a dark one) brings it behind these standalone
 // indicators, padded as a chart container pads a chart: their title and values
@@ -36,6 +36,7 @@
 /// - max-val (int, float): Maximum scale value
 /// - size (length): Diameter of the gauge
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - label (none, content): Descriptive label below the value
 /// - show-value (bool): Display the numeric value in the center
 /// - segments (none, array): Array of `(threshold, color)` pairs for colored arc segments
@@ -48,6 +49,7 @@
   max-val: 100,
   size: 150pt,
   title: none,
+  subtitle: none,
   label: none,
   show-value: true,
   segments: none,
@@ -69,8 +71,8 @@
 
   // Text under the hub: value, caption; scale ends sit under the band
   let cap-r = calc.max(2pt, size * 0.04)
-  let value-text(sz) = text(size: sz, weight: "bold", fill: t.text-color, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(value, t, calc.round(value, digits: 1))]
-  let scale-text(v) = text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v)]
+  let value-text(sz) = text(size: sz, weight: "bold", fill: t.text-color, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(value, t, calc.round(value, digits: 1), digits: 1)]
+  let scale-text(v) = text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v, digits: own-digits(v))]
   let scale-w = calc.max(measure(scale-text(min-val)).width, measure(scale-text(max-val)).width)
   // The value must stay clear of the scale ends either side of it
   let value-size = fit-text-size(value-text, calc.max(r * 0.5, 2 * (r * 0.8 - scale-w / 2 - 3pt)),
@@ -86,7 +88,7 @@
   let total-h = cy + below
 
   let ts = title-for-size(t, size)
-  chart-container(size, total-h, title, ts)[
+  chart-container(size, total-h, title, ts, subtitle: subtitle)[
     #box(width: size, height: total-h)[
       // The dial: a flat track, then either the bands or the filled value
       #place-wedge(cx, cy, hole, r, -180, 0, _track(t, auto))
@@ -117,8 +119,7 @@
       #place(left + top, line(start: (cx, cy),
         end: (cx + r * 0.85 * calc.cos(needle-angle), cy + r * 0.85 * calc.sin(needle-angle)),
         stroke: needle-color + calc.max(1pt, size * 0.016)))
-      #place(left + top, dx: cx - cap-r, dy: cy - cap-r,
-        circle(radius: cap-r, fill: needle-color, stroke: none))
+      #place-dot(cx, cy, cap-r, fill: needle-color)
 
       // Scale ends, centred under the band
       #for (v, sign) in ((min-val, -1), (max-val, 1)) {
@@ -151,7 +152,7 @@
 /// - title (none, content): Optional label above the bar
 /// - show-value (bool): Display percentage text on the bar
 /// - color (none, color): Override fill color
-/// - background (color): Track background color
+/// - background (auto, color): Track background color; `auto` shades the theme's background (`luma(230)` when the theme has none)
 /// - rounded (bool): Use rounded ends
 /// - theme (none, dictionary): Theme overrides
 /// -> content
@@ -186,7 +187,7 @@
   let fill-w = width * progress
   let inside = progress > 0 and fill-w >= pct-w + 2 * pad
   let pct-x = if inside { fill-w - pad - pct-w } else { calc.min(fill-w + pad, width - pad - pct-w) }
-  let pct-ink = if inside { label-ink(bar-color, t) } else { t.text-color }
+  let pct-ink = if inside { contrast-text(bar-color, theme: t) } else { t.text-color }
 
   _backed(t, box(width: width)[
     #stack(dir: ttb, spacing: 3pt,
@@ -213,7 +214,7 @@
 /// - show-value (bool): Display percentage text in the center
 /// - stroke-width (length): Thickness of the ring stroke
 /// - color (none, color): Override ring color
-/// - background (color): Track background color
+/// - background (auto, color): Track background color; `auto` shades the theme's background (`luma(230)` when the theme has none)
 /// - theme (none, dictionary): Theme overrides
 /// -> content
 #let circular-progress(
@@ -262,10 +263,11 @@
 /// - width (length): Overall width
 /// - bar-height (length): Height of each bar
 /// - title (none, content): Optional title above the bars
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display numeric values beside bars
 /// - max-val (auto, int, float): Maximum scale value; `auto` uses the data maximum
 /// - color (none, auto, color): Fill of the bars. `none` (default): the theme's first colour for every bar, the labels say which is which. A colour: that colour. `auto`: the next palette colour for each bar
-/// - background (color): Track background color
+/// - background (auto, color): Track background color; `auto` shades the theme's background (`luma(230)` when the theme has none)
 /// - theme (none, dictionary): Theme overrides
 /// -> content
 #let progress-bars(
@@ -273,6 +275,7 @@
   width: 250pt,
   bar-height: 16pt,
   title: none,
+  subtitle: none,
   show-values: true,
   max-val: auto,
   color: none,
@@ -296,7 +299,7 @@
     calc.max(..labels.map(l => measure(text(size: t.value-label-size)[#l]).width)))
 
   _backed(t, box(width: width)[
-    #draw-title(title, t)
+    #draw-title(title, t, subtitle: subtitle)
     #grid(
       columns: if show-values { (name-w, 1fr, auto) } else { (name-w, 1fr) },
       column-gutter: 6pt,

@@ -3,7 +3,7 @@
 #import "../validate.typ": validate-gantt-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size, text-width, text-height, label-stride, max-text-width, place-centered
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/rows.typ": row-layout, row-y, draw-x-axis, x-axis-extent
 
 /// Renders a Gantt chart — a timeline bar chart for project scheduling.
@@ -14,9 +14,10 @@
 /// - data (dictionary): Must contain `tasks` array. Each task is a dict with
 ///   `name` (str), `start` (int), `end` (int), and optional `group` (str).
 ///   Optional `time-labels` array for custom x-axis labels.
-/// - width (length): Chart width
+/// - width (auto, length, ratio, relative): Chart width
 /// - height (auto, length): Chart height. If `auto`, computed from task count.
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - bar-height (auto, length): Height of each task bar; `auto` scales with the theme's `base-size` (1.75x, 14pt in the default theme)
 /// - gap (auto, length): Vertical gap between task bars; `auto` scales with the theme's `base-size` (0.5x, 4pt in the default theme)
 /// - show-grid (bool): Whether to draw vertical grid lines
@@ -35,6 +36,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   bar-height: auto,
   gap: auto,
   show-grid: true,
@@ -107,10 +109,10 @@
     if spots.all(sp => sp.x != none) { spots } else { none }
   } else { none }
   let legend = if show-legend and has-groups and direct == none {
-    draw-legend-auto(group-names.enumerate().map(((i, g)) => (name: g, color: get-color(t, i))), t, fit-width: true, max-width: legend-max-width(width, t))
+    series-legend(group-names.enumerate().map(((i, g)) => (name: g, color: get-color(t, i))), t, width)
   } else { none }
 
-  chart-container(width, body-height, title, t, legend: legend, extra-legend-separation: extra-legend-separation)[
+  chart-container(width, body-height, title, t, legend: legend, extra-legend-separation: extra-legend-separation, subtitle: subtitle)[
     #box(width: width, height: body-height)[
       // Column boundaries as light grid lines, thinned when columns are narrow
       #if show-grid {

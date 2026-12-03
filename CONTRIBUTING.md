@@ -16,7 +16,8 @@ just watch-demo bar   # Watch a specific demo (e.g., bar, pie, scatter)
 just watch-showcase   # Watch the showcase
 just test             # Run all compilation tests (tests/test-all.typ)
 just test-errors      # Compile every case in tests/errors.typ; each has to fail with its expected message
-just check            # What CI runs: demo + demos + showcase + test + test-errors
+just check-docs       # Check that the /// parameter lists of the public charts match their signatures and default values
+just check            # What CI runs: demo + demos + showcase + test + test-errors + check-docs
 just render-check     # Compare every demo, showcase and stress page with tests/render-baseline.sha256
 just render-update    # Store the current rendering as the new baseline (after an intended change)
 just render-hashes out # Render the same pages to SVG and write one sha256 per page to out.sha256
@@ -48,7 +49,7 @@ primaviz/
   src/
     lib.typ                  # Public entrypoint — re-exports everything
     theme.typ                # Theme system and preset themes
-    util.typ                 # Shared utilities (colour ramps, WCAG contrast-text, number formatting, nice ticks)
+    util.typ                 # Shared utilities (colour ramps, WCAG contrast-text and legible, number formatting, nice ticks)
     validate.typ             # Input validation helpers
     data.typ                 # load-simple, load-series, load-scatter, load-bubble, load-hierarchy: reshape parsed JSON into chart data
     charts/                  # One module per chart family
@@ -94,14 +95,14 @@ primaviz/
       row-chart.typ          # scaffold of horizontal-bar-chart / horizontal-lollipop-chart
       matrix.typ             # row/column-labelled grids (heatmap family)
       container.typ          # chart container: measures its own title, subtitle and legend
-      legend.typ             # horizontal / vertical / gradient / size legends (pin their own type size)
+      legend.typ             # horizontal / vertical / gradient / size legends, series-legend (pin their own type size)
       title.typ              # title rendering
-      fonts.typ              # text measuring, size fitting, label stride, spread-labels (the one 1-D label spreader)
+      fonts.typ              # text measuring, size fitting (fit-font-size, fit-text-size), label stride, spread-labels (the one 1-D label spreader)
       sizing.typ             # resolve-size (rows: true grows with the row count), page-grid
       layout.typ             # re-export hub for sizing.typ + fonts.typ
-      paths.typ              # polylines with round joins
+      paths.typ              # polylines with round joins, place-dot, marker-inset
       polar.typ              # wedges, arc bands, polar points
-      polar-labels.typ       # label ink and contrast, wedge-label fitting, outside labels with leaders
+      polar-labels.typ       # wedge-label fitting, outside labels with leaders
       radial.typ             # side legend (multi-column), width split for the radial charts
       status.typ             # semantic colours of the dashboard pieces
   examples/

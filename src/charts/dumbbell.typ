@@ -3,8 +3,9 @@
 #import "../util.typ": nonzero, nice-ticks
 #import "../validate.typ": validate-dumbbell-data
 #import "../primitives/container.typ": chart-container
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/layout.typ": resolve-size, max-text-width
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/rows.typ": row-layout, row-y, end-reserves, end-label, row-value-size, value-str, linear-x-ticks, draw-x-axis, x-axis-extent, tick-label-width
 
 /// Renders a dumbbell chart showing range or before/after comparisons.
@@ -15,9 +16,10 @@
 ///
 /// - data (dictionary): Must contain `labels`, `start-values`, `end-values`,
 ///   and optionally `start-label` and `end-label`.
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - dot-size (auto, length): Diameter of endpoint dots; `auto` scales with the theme's `base-size` (1.25x, 10pt in the default theme)
 /// - line-width (auto, length): Stroke width of connecting lines; `auto` uses the theme's `stroke-thick`
 /// - show-values (bool): Display numeric values next to dots
@@ -29,6 +31,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   dot-size: auto,
   line-width: auto,
   show-values: false,
@@ -86,12 +89,12 @@
 
   // The legend keys the marks, so its swatches are the dots' size (the theme's
   // `legend-swatch-size`; `legend-swatch-size()` caps it at 3/4 of the legend text)
-  let legend-content = draw-legend-auto(
+  let legend-content = series-legend(
     ((name: start-label, color: start-color), (name: end-label-name, color: end-color)),
-    (..t, legend-swatch-size: dot-d), swatch-type: "circle", fit-width: true, max-width: legend-max-width(width, t),
+    (..t, legend-swatch-size: dot-d), width, swatch-type: "circle",
   )
 
-  chart-container(width, height, title, t, legend: legend-content, extra-legend-separation: extra-legend-separation)[
+  chart-container(width, height, title, t, legend: legend-content, extra-legend-separation: extra-legend-separation, subtitle: subtitle)[
     #box(width: width, height: height)[
       // Light row guides carry the eye from label to dots
       #for i in range(n) {
@@ -109,8 +112,8 @@
         let xe = val-to-x(ev)
 
         place(left + top, line(start: (xs, y), end: (xe, y), stroke: line-width + t.text-color-light))
-        place(left + top, dx: xs - dot-r, dy: y - dot-r, circle(radius: dot-r, fill: start-color, stroke: t.marker-stroke))
-        place(left + top, dx: xe - dot-r, dy: y - dot-r, circle(radius: dot-r, fill: end-color, stroke: t.marker-stroke))
+        place-dot(xs, y, dot-r, fill: start-color, stroke: t.marker-stroke)
+        place-dot(xe, y, dot-r, fill: end-color, stroke: t.marker-stroke)
 
         // Value labels sit on the outer side of each dot: the lower value to the
         // left, the higher to the right (equal values share one label)

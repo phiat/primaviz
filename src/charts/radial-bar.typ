@@ -1,9 +1,10 @@
 // radial-bar.typ - Radial bar chart (bars radiating outward from center in a circle)
 #import "../theme.typ": _resolve-ctx, get-color, _page-color
-#import "../util.typ": normalize-data, nice-ticks, clamp, format-label
+#import "../util.typ": normalize-data, nice-ticks, clamp, format-label, own-digits
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/polar.typ": place-wedge, separator-stroke
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/polar-labels.typ": place-centred, place-outside-labels, polar-fit-radius, polar-label-extent, wrap-label
 #import "../primitives/layout.typ": resolve-size
 
@@ -18,6 +19,7 @@
 /// - size (length): Diameter of the chart
 /// - inner-radius (float): Inner hole as a fraction of the total radius (0.0 to 1.0)
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-labels (bool): Display category labels beside the bar tips
 /// - show-values (bool): Display numeric values at the bar tips
 /// - gap (float): Angular gap between bars in degrees
@@ -28,6 +30,7 @@
   size: 250pt,
   inner-radius: 0.3,
   title: none,
+  subtitle: none,
   show-labels: true,
   show-values: false,
   gap: 2,
@@ -49,7 +52,7 @@
   let bg = _page-color(t)
   let mid-of(i) = -90 + (i + 0.5) * slice-deg
   let frac-of(v) = clamp(v / scale-max, 0, 1)
-  let value-text(v) = format-label(v, t, str(calc.round(v, digits: 1)))
+  let value-text(v) = format-label(v, t, str(calc.round(v, digits: 1)), digits: 1)
 
   // Name (and value) beside each tip. How far out a tip is depends on the
   // radius, so the labels are first measured, then the circle is sized.
@@ -82,12 +85,12 @@
   let r-in = r-out * inner-radius
   let radius-of(v) = r-in + (r-out - r-in) * frac-of(v)
 
-  align(center, chart-container(box-w, box-h, title, t)[
+  align(center, chart-container(box-w, box-h, title, t, subtitle: subtitle)[
     #box(width: box-w, height: box-h)[
       // Scale: a hairline circle per tick, the first being the baseline
       #for v in scale.ticks {
         let rr = radius-of(v)
-        place(left + top, dx: cx - rr, dy: cy - rr, circle(radius: rr, stroke: t.grid-stroke))
+        place-dot(cx, cy, rr, stroke: t.grid-stroke)
       }
 
       // Bars
@@ -99,7 +102,7 @@
       // Scale values, at 12 o'clock just inside their circle, on the page colour
       #for v in scale.ticks.filter(v => v > 0 and v <= scale-max) {
         let label = box(fill: bg, inset: (x: 1.5pt, y: 0.5pt), radius: 1pt,
-          text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v)])
+          text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v, digits: own-digits(v))])
         let m = measure(label)
         place-centred(cx, cy - radius-of(v) + m.height / 2 + 1pt, m.width, m.height, label)
       }

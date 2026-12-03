@@ -3,9 +3,9 @@
 #import "../validate.typ": validate-dual-axis-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/layout.typ": resolve-size
-#import "../primitives/paths.typ": draw-polyline
+#import "../primitives/paths.typ": draw-polyline, place-dot, marker-inset
 
 /// Renders a line chart with two series on independent left and right y-axes.
 ///
@@ -13,9 +13,10 @@
 /// every tick on the left lines up with a tick on the right.
 ///
 /// - data (dictionary): `labels`, `left` and `right` series (`name`, `values`)
-/// - width (auto, length): Chart width
-/// - height (auto, length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-points (bool): Draw point markers
 /// - line-width (auto, length): Stroke width of both lines; `auto` uses the theme's `stroke-thick`
 /// - point-size (length): Diameter of point markers
@@ -34,6 +35,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-points: true,
   line-width: auto,
   point-size: 6pt,
@@ -56,25 +58,21 @@
 
   let l-color = if left-color != none { left-color } else { get-color(t, 0) }
   let r-color = if right-color != none { right-color } else { get-color(t, 1) }
-  let inset = (if show-points { point-size } else { line-width }) / 2 + 1pt
+  let inset = marker-inset(show-points, point-size, line-width)
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label, mode: "points", inset: inset),
     y: value-axis(calc.min(..ls.values), calc.max(..ls.values), title: left-label, color: l-color, inset: inset),
     y2: value-axis(calc.min(..rs.values), calc.max(..rs.values), title: right-label, color: r-color, inset: inset),
-    title: title, extra-legend-separation: extra-legend-separation, annotations: annotations,
-    legend: draw-legend-auto(
-      ((name: ls.name, color: l-color), (name: rs.name, color: r-color)),
-      t, swatch-type: "line", fit-width: true, max-width: legend-max-width(width, t),
-    ),
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation, annotations: annotations,
+    legend: series-legend(((name: ls.name, color: l-color), (name: rs.name, color: r-color)), t, width, swatch-type: "line"),
     p => {
       for (series, color, pos) in ((ls, l-color, p.py), (rs, r-color, p.py2)) {
         let points = series.values.enumerate().map(((i, v)) => ((p.px)(i), pos(v)))
         draw-polyline(points, line-width + color)
         if show-points {
           for pt in points {
-            place(left + top, dx: pt.at(0) - point-size / 2, dy: pt.at(1) - point-size / 2,
-              circle(radius: point-size / 2, fill: color, stroke: t.marker-stroke))
+            place-dot(pt.at(0), pt.at(1), point-size / 2, fill: color, stroke: t.marker-stroke)
           }
         }
       }

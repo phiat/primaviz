@@ -3,9 +3,9 @@
 #import "../validate.typ": validate-series-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/layout.typ": resolve-size, spread-labels
-#import "../primitives/paths.typ": draw-polyline
+#import "../primitives/paths.typ": draw-polyline, place-dot
 
 /// Renders a bump chart showing how items change ranking over time periods.
 ///
@@ -19,9 +19,10 @@
 ///
 /// - data (dictionary): Dict with `labels` (time periods) and `series`
 ///   (each with `name` and `values` representing rankings per period)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - dot-size (length): Diameter of point markers at each period
 /// - line-width (auto, length): Stroke width of ranking lines; `auto` uses the theme's `stroke-heavy`
 /// - show-labels (bool): Show series name labels at start and end of lines
@@ -34,6 +35,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   dot-size: 5pt,
   line-width: auto,
   show-labels: true,
@@ -73,8 +75,8 @@
     x: category-axis(labels, mode: "points", inset: marker + 2pt),
     y: value-axis(rank-axis.min, rank-axis.max, ticks: rank-axis, inset: inset-y, labelled: not show-labels),
     axis-lines: (x: false, y: false),
-    title: title, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend and not show-labels, swatch-type: "line", fit-width: true, max-width: legend-max-width(width, t)),
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
+    legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend and not show-labels, swatch-type: "line"),
     reserve: (left: calc.max(0pt, name-room - marker - 2pt), right: calc.max(0pt, name-room - marker - 2pt)),
     p => {
       let (px, py) = (p.px, p.py)
@@ -101,8 +103,7 @@
         let points = s.values.enumerate().map(((i, rank)) => (px(i), py(-rank)))
         draw-polyline(points, line-width + color)
         for pt in points {
-          place(left + top, dx: pt.at(0) - dot-size / 2, dy: pt.at(1) - dot-size / 2,
-            circle(radius: dot-size / 2, fill: color, stroke: t.marker-stroke))
+          place-dot(pt.at(0), pt.at(1), dot-size / 2, fill: color, stroke: t.marker-stroke)
         }
 
         // Name beside the first dot (left) and the last (right), on a leader when moved

@@ -4,7 +4,7 @@
 #import "../validate.typ": validate-simple-data, validate-series-data, validate-grouped-stacked-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, baseline-axis, category-axis, fit-label-size, value-text
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/polar.typ": separator-stroke
 #import "../primitives/layout.typ": resolve-size, pin
 #import "../primitives/row-chart.typ": row-chart
@@ -42,10 +42,11 @@
 /// `category-label-min-size` (5pt unless set) and are thinned only below that.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (auto, length): Chart height; `auto` gives every row room for its label
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height; `auto` gives every row room for its label
 /// - bar-height (float): Bar thickness as fraction of slot (0 to 1)
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display value labels beside bars
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -59,6 +60,7 @@
   height: auto,
   bar-height: 0.6,
   title: none,
+  subtitle: none,
   show-values: true,
   x-label: none,
   y-label: none,
@@ -71,7 +73,7 @@
   let t = _resolve-ctx(theme)
   let norm = normalize-data(data)
   row-chart(norm.labels, norm.values, width, height, size, t,
-    title: title, x-label: x-label, y-label: y-label, annotations: annotations,
+    title: title, subtitle: subtitle, x-label: x-label, y-label: y-label, annotations: annotations,
     extra-legend-separation: extra-legend-separation, show-values: show-values,
     (i, y, x-from, x-to, color, row-h) => {
       let bh = _slot-cap(t, row-h * bar-height)
@@ -85,8 +87,8 @@
 /// Renders a vertical bar chart with one bar per category.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - bar-width (float): Bar width as fraction of slot (0 to 1)
 /// - title (none, content): Optional chart title
 /// - show-values (bool): Display value labels above bars
@@ -131,7 +133,7 @@
   let n = values.len()
   let (width, height) = resolve-size(width, height, size, n: n, theme: t)
   let errs = normalize-errors(errors, n)
-  let strs = values.map(v => value-text(v, t))
+  let strs = if show-values { values.map(v => value-text(v, t)) }
 
   // The axis covers the error bars too
   let lo = calc.min(..values.enumerate().map(((i, v)) => v - if errs != none { errs.at(i).low } else { 0 }))
@@ -148,7 +150,7 @@
     p => {
       let (px, py) = (p.px, p.py)
       let bw = _slot-cap(t, p.X.pitch * bar-width)
-      let vsize = fit-label-size(strs, p.X.pitch, t.value-label-size)
+      let vsize = if show-values { fit-label-size(strs, p.X.pitch, t.value-label-size) }
       let err-stroke = t.stroke-thin + if error-color != auto { error-color } else { t.text-color }
       for (i, val) in values.enumerate() {
         let cx = px(i)
@@ -165,7 +167,7 @@
         }
 
         // Value label sits just beyond the bar end (and its error bar)
-        if show-values and vsize != none {
+        if vsize != none {
           let above = val >= 0
           let reach = if errs != none { if above { errs.at(i).high } else { errs.at(i).low } } else { 0 }
           let end = py(val + if above { reach } else { -reach })
@@ -182,9 +184,10 @@
 /// Renders a grouped bar chart with multiple series side by side.
 ///
 /// - data (dictionary): Dict with `labels` and `series` (each with `name` and `values`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show series legend
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -197,6 +200,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-legend: true,
   x-label: none,
   y-label: none,
@@ -217,8 +221,8 @@
     x: category-axis(labels, title: x-label),
     y: baseline-axis(calc.min(..all-values), calc.max(..all-values), y-label),
     baseline: (y: 0), annotations: annotations,
-    title: title, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
+    legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend),
     p => {
       let (px, py) = (p.px, p.py)
       // The bars of a group share 80% of its slot, centred on it
@@ -237,9 +241,10 @@
 /// Renders a stacked bar chart with series values stacked vertically.
 ///
 /// - data (dictionary): Dict with `labels` and `series` (each with `name` and `values`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show series legend
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -252,6 +257,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-legend: true,
   x-label: none,
   y-label: none,
@@ -270,8 +276,8 @@
     x: category-axis(labels, title: x-label),
     y: baseline-axis(calc.min(..stacks.map(s => s.lo)), calc.max(..stacks.map(s => s.hi)), y-label),
     baseline: (y: 0), annotations: annotations,
-    title: title, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
+    legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend),
     p => {
       let (px, py) = (p.px, p.py)
       for (i, stack) in stacks.enumerate() {
@@ -290,9 +296,10 @@
 /// - data (dictionary): Dict with `labels` (x-axis categories) and `groups`
 ///   (array of dicts each with `name` and `segments`, where each segment has
 ///   `name` and `values`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show segment legend
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -305,6 +312,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-legend: true,
   x-label: none,
   y-label: none,
@@ -341,8 +349,8 @@
     x: category-axis(labels, title: x-label),
     y: baseline-axis(calc.min(..all.map(s => s.lo)), calc.max(..all.map(s => s.hi)), y-label),
     baseline: (y: 0), annotations: annotations,
-    title: title, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(segment-names, t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
+    legend: series-legend(segment-names, t, width, show-legend: show-legend),
     p => {
       let (px, py) = (p.px, p.py)
       // The groups of a label share 85% of its slot, centred on it

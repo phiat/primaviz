@@ -5,6 +5,7 @@
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis
 #import "../primitives/layout.typ": resolve-size
+#import "../primitives/paths.typ": place-dot
 
 /// Renders a violin plot showing the full density shape of distributions.
 ///
@@ -15,9 +16,10 @@
 /// - data (dictionary): Dict with `labels` (array of str) and `datasets`
 ///   (array of arrays of numbers). Each dataset is the raw observations for
 ///   the corresponding label.
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-box (bool): Draw a small box-plot (median + IQR) inside each violin
 /// - bandwidth (auto, float): KDE bandwidth; `auto` uses Silverman's rule
 /// - samples (int): Number of evaluation points along the density curve
@@ -33,6 +35,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-box: true,
   bandwidth: auto,
   samples: 30,
@@ -100,7 +103,7 @@
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
     y: value-axis(calc.min(..kdes.map(k => k.lo)), calc.max(..kdes.map(k => k.hi)), title: y-label),
-    title: title, annotations: annotations,
+    title: title, subtitle: subtitle, annotations: annotations,
     p => {
       let (px, py) = (p.px, p.py)
       // Widest half of a violin: 40% of its slot
@@ -122,8 +125,7 @@
           let (y-q1, y-med, y-q3) = (py(q.q1), py(q.median), py(q.q3))
           place(left + top, dx: cx - bar-w / 2, dy: y-q3,
             rect(width: bar-w, height: y-q1 - y-q3, fill: t.text-color, stroke: none))
-          place(left + top, dx: cx - bar-w * 1.1, dy: y-med - bar-w * 1.1,
-            circle(radius: bar-w * 1.1, fill: _page-color(t), stroke: none))
+          place-dot(cx, y-med, bar-w * 1.1, fill: _page-color(t))
         }
       }
     },

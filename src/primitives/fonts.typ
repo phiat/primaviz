@@ -113,6 +113,20 @@
   if w <= avail or w <= 0pt { base } else { calc.max(min, base * (avail / w)) }
 }
 
+/// Largest font size in `size-min..size-max` at which `make(size)` is at most
+/// `max-w` wide (`size-min` if none is).
+///
+/// - make (function): `size => content`
+/// - max-w (length): Width to fit
+/// - size-max (length): Preferred size
+/// - size-min (length): Floor size
+/// -> length
+#let fit-text-size(make, max-w, size-max, size-min, step: 0.5pt) = {
+  let s = size-max
+  while s > size-min and measure(make(s)).width > max-w { s -= step }
+  calc.max(s, size-min)
+}
+
 /// Every Nth label is enough when labels of width `label-w` are spaced
 /// `pitch` apart: returns that N (at least 1). This is the first resort when
 /// labels collide: thin them out, do not rotate them.

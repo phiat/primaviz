@@ -12,9 +12,10 @@
 ///
 /// - data (dictionary): Must contain `nodes` (array of strings) and `flows`
 ///   (array of dicts with `from`, `to`, `value` keys — indices into `nodes`).
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - node-width (length): Width of each node rectangle
 /// - show-labels (bool): Display node name labels
 /// - show-values (bool): Display flow value labels on nodes
@@ -25,6 +26,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   node-width: 15pt,
   show-labels: true,
   show-values: false,
@@ -80,7 +82,7 @@
   // Node labels: [name (value)]; the outer columns keep theirs in a gutter
   // measured from the labels (first column on the left, last on the right)
   let label-size = calc.min(t.axis-label-size, calc.max(5pt, height / 25))
-  let label-of(i) = if show-values { [#nodes.at(i) (#format-label(node-value.at(i), t, format-number(node-value.at(i))))] } else { [#nodes.at(i)] }
+  let label-of(i) = if show-values { [#nodes.at(i) (#format-label(node-value.at(i), t, format-number(node-value.at(i)), digits: 1))] } else { [#nodes.at(i)] }
   let label-gap = 4pt
   let gutter-cap = width * 0.28
   let first-col = layers.first()
@@ -142,7 +144,7 @@
 
   // ── Render ────────────────────────────────────────────────────────────
   let page-bg = _page-color(t)
-  align(center, chart-container(width, height, title, t)[
+  align(center, chart-container(width, height, title, t, subtitle: subtitle)[
     #box(width: width, height: height)[
       // Draw flows first (behind nodes)
       #for f in sorted-flows {

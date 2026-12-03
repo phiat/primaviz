@@ -1,7 +1,7 @@
 // legend.typ - Legend rendering primitives
 
 #import "../theme.typ": get-color
-#import "../util.typ": heat-color
+#import "../util.typ": heat-color, format-label
 #import "fonts.typ": pin
 #import "axes.typ": _clip-label, value-text
 
@@ -132,14 +132,28 @@
   }
 }
 
+/// The legend of a series chart: `draw-legend-auto` with a side legend sized to its
+/// widest entry and entries cut to `legend-max-width(width, theme)`.
+///
+/// - entries (array): Legend entries, strings or dicts with `name` (and optional `color`)
+/// - theme (dictionary): Resolved theme. A copy with a changed key (for example `legend-swatch-size`) styles this legend only
+/// - width (length): Chart width
+/// - show-legend (bool): Master toggle; when false nothing is rendered
+/// - swatch-type (str): `"box"`, `"line"`, or `"circle"`
+/// -> content, none
+#let series-legend(entries, theme, width, show-legend: true, swatch-type: "box") = draw-legend-auto(
+  entries, theme, show-legend: show-legend, swatch-type: swatch-type,
+  fit-width: true, max-width: legend-max-width(width, theme),
+)
+
 // The end labels of a gradient legend, their type size and the width the legend
 // takes. Numbers print to one decimal, large ones in the compact form of tick labels
 // (`1.5B`), all of them as a function `number-format` says; a label wider than the
 // bar and its margin shrinks (to 5pt at most), and when even that does not fit the
 // legend is as wide as its widest label.
 #let _gradient-parts(min-val, max-val, theme, bar-width) = {
-  let label(v) = if (type(v) == int or type(v) == float) and (calc.abs(v) >= 10000 or type(theme.number-format) == function) { value-text(v, theme) }
-    else if type(v) == int or type(v) == float { calc.round(v, digits: 1) } else { v }
+  let plain(v) = if calc.abs(v) >= 10000 { value-text(v, theme) } else { calc.round(v, digits: 1) }
+  let label(v) = if type(v) == int or type(v) == float { format-label(v, theme, plain(v), digits: 1) } else { v }
   let (hi, lo) = (label(max-val), label(min-val))
   let widest(sz) = calc.max(measure(text(size: sz)[#hi]).width, measure(text(size: sz)[#lo]).width)
   let room = bar-width + 8pt
