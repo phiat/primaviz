@@ -13,7 +13,7 @@
   } else if format != none {
     format-number(value, mode: format)
   } else {
-    format-label(value, t, format-number(value))
+    format-label(value, t, format-number(value), digits: 1)
   }
   if suffix != none { shown + suffix } else { shown }
 }
