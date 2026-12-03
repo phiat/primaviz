@@ -102,8 +102,9 @@
 
 // ── Value axes ──────────────────────────────────────────────────────────────
 
-// Tick labels for a tick record, formatted once for the whole axis.
-#let _tick-labels(nt, t) = {
+// Tick labels for a tick record, formatted once for the whole axis. The cartesian charts
+// and, through `linear-x-ticks`, the horizontal charts take their tick labels from here.
+#let tick-labels(nt, t) = {
   if "labels" in nt { return nt.labels }
   let td = t.at("tick-digits", default: auto)
   let digits = if td != auto { td } else { nt.digits }
@@ -118,9 +119,9 @@
 #let _label-need(nt, vertical, t, tight: false) = if vertical {
   measure(text(size: t.axis-label-size)[0]).height * if tight { 2.1 } else { 2.6 }
 } else if tight {
-  widest-label(_tick-labels(nt, t), t) * 1.2 + 0.7 * t.axis-label-size
+  widest-label(tick-labels(nt, t), t) * 1.2 + 0.7 * t.axis-label-size
 } else {
-  widest-label(_tick-labels(nt, t), t) * 1.4 + t.axis-label-size
+  widest-label(tick-labels(nt, t), t) * 1.4 + t.axis-label-size
 }
 
 // Whether the ticks of `nt` spread over `room` leave their labels clear of each other.
@@ -250,7 +251,7 @@
     let k = calc.max(1, calc.ceil(_label-need(ax.ticks, vertical, t) / per))
     (..ax.ticks, ticks: all.enumerate().filter(((i, _)) => calc.rem(i, k) == 0).map(((_, v)) => v))
   } else { ax.ticks }
-  (..ax, nt: nt, labels: _tick-labels(nt, t), dlo: nt.min, dhi: nt.max, block: label-row-height(t))
+  (..ax, nt: nt, labels: tick-labels(nt, t), dlo: nt.min, dhi: nt.max, block: label-row-height(t))
 }
 
 /// Resolves two vertical value axes that share one set of grid lines: finds a

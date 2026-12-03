@@ -18,7 +18,7 @@
 
 #import "../util.typ": nice-ticks, format-number
 #import "fonts.typ": text-width, max-text-width, fit-font-size, label-stride, thin-indices, fit-pitch, pin, place-centered
-#import "axes.typ": draw-axis-titles, measure-x-tick-height
+#import "axes.typ": draw-axis-titles, measure-x-tick-height, tick-labels
 
 // ---------------------------------------------------------------------------
 // Value formatting and label reservation
@@ -277,7 +277,9 @@
 
 /// Tick specifications for a linear x axis spanning `lo` to `hi` over
 /// `x0` to `x1`: the nice ticks that fall inside the range, with formatted
-/// labels. Feed the result to `draw-x-axis`.
+/// labels. The labels come from `tick-labels`, the function the cartesian
+/// charts use. With `number-format: "auto"`, every label is in SI (5k, 10k)
+/// once any tick shown is 10000 or more. Feed the result to `draw-x-axis`.
 ///
 /// - nt (dictionary): Result of `nice-ticks` for the axis
 /// - lo (int, float): Value at `x0`
@@ -287,16 +289,13 @@
 /// - theme (dictionary): Resolved theme
 /// -> array of dictionaries with `x`, `label` and `value`
 #let linear-x-ticks(nt, lo, hi, x0, x1, theme) = {
-  let td = theme.at("tick-digits", default: auto)
-  let digits = if td != auto { td } else { nt.digits }
   let span = if hi == lo { 1 } else { hi - lo }
-  nt.ticks
-    .filter(v => v >= lo - 1e-9 * span and v <= hi + 1e-9 * span)
-    .map(v => (
-      x: x0 + (v - lo) / span * (x1 - x0),
-      label: format-number(v, digits: digits, mode: theme.number-format, step: nt.step),
-      value: v,
-    ))
+  let shown = nt.ticks.filter(v => v >= lo - 1e-9 * span and v <= hi + 1e-9 * span)
+  tick-labels((..nt, ticks: shown), theme).zip(shown).map(((label, v)) => (
+    x: x0 + (v - lo) / span * (x1 - x0),
+    label: label,
+    value: v,
+  ))
 }
 
 /// Widest tick label, measured: charts reserve half of it beside the axis ends.
