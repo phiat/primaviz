@@ -201,12 +201,15 @@
 ///
 /// - val (int, float): Number to format
 /// - digits (int): Decimal places to round to
-/// - mode (str): Format mode: `"auto"`, `"comma"`, `"si"`, `"plain"`, or `"percent"`
+/// - mode (str, function): Format mode: `"auto"`, `"comma"`, `"si"`, `"plain"`, or
+///   `"percent"`; or a function `(val, digits: ..) => str | content` that does
+///   the formatting itself (it receives `digits` as given)
 /// - step (none, int, float): Tick step, when formatting axis ticks. In SI
 ///   mode it sets the decimals so adjacent ticks stay distinct (10.05k, not
 ///   two "10.1k"); without it SI values get one decimal.
-/// -> str
+/// -> str, content
 #let format-number(val, digits: 1, mode: "auto", step: none) = {
+  if type(mode) == function { return mode(val, digits: digits) }
   let abs-val = calc.abs(val)
   let rounded = calc.round(val, digits: digits)
 
@@ -260,6 +263,19 @@
     // plain or auto (below threshold)
     str(rounded)
   }
+}
+
+/// Formats a percentage for display. When the theme's `percent-format` is a
+/// function, it formats the number; otherwise the result is `format-number` in
+/// `"percent"` mode (`12.5%`).
+///
+/// - val (int, float): The percentage, on a 0 to 100 scale
+/// - t (dictionary): Resolved theme
+/// - digits (int): Decimal places of the default format, also passed to a function
+/// -> str, content
+#let format-percent(val, t, digits: 1) = {
+  if type(t.percent-format) == function { (t.percent-format)(val, digits: digits) }
+  else { format-number(val, digits: digits, mode: "percent") }
 }
 
 /// Sorts a simple data dictionary by values.

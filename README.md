@@ -286,6 +286,28 @@ Pass a dictionary with only the keys you want to change. Unspecified keys fall b
 
 Category labels are all kept whenever that is possible at a legible size: flat, else tilted 45 degrees or upright (whichever keeps the larger type, down to `category-label-min-size`), and only then thinned evenly (first and last always shown). Horizontal bar and lollipop charts grow their rows with `height: auto`; with a fixed height they shrink the row labels to the floor before thinning.
 
+### Number formatting
+
+`number-format` picks how numbers are printed on axis ticks, value labels and legends: `"auto"` (default), `"si"`, `"comma"`, `"plain"` or `"percent"`. It may also be a function `(value, digits: ..) => str | content`, for locale-aware or exact output; `digits` is the tick precision on axes and `auto` on data labels:
+
+```typst
+#let euro(v, digits: auto) = {
+  let s = str(calc.round(v, digits: if digits == auto { 2 } else { digits }))
+  s.replace(".", ",") + "\u{202F}€"   // 1234,5 €
+}
+#bar-chart(data, theme: (number-format: euro))
+#pie-chart(data, percent-texts: ("12,5 %", "37,5 %", "50 %"))  // ready-made percentage texts, one per slice
+```
+
+`percent-format` takes a function of the same shape for the percentages the charts compute: pie legend and slice labels, funnel shares, waffle legend and labels, progress bars and rings. `value` is on a 0 to 100 scale and `digits` is the number of decimals the default format shows:
+
+```typst
+#let fr-pct(v, digits: 1) = str(calc.round(v, digits: digits)).replace(".", ",") + "\u{202F}%"
+#pie-chart(data, theme: (percent-format: fr-pct))  // 12,5 %
+```
+
+`pie-chart` also takes `percent-texts`, one ready-made text per slice, for percentages that have to be rounded to add up to 100.
+
 ### Theme from JSON
 
 Build a theme from a JSON tokens file (e.g., exported from a CSS design system):

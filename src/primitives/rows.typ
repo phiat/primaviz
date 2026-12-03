@@ -27,13 +27,15 @@
 
 /// Formats a data value for a label: integers stay integers, small floats
 /// keep enough decimals to stay distinct (0.0042, not 0), large floats do not
-/// trail noise. Honours the theme's `number-format`. Content passes through.
+/// trail noise. Honours the theme's `number-format`; a function one gets
+/// `digits: auto` and decides alone. Content passes through.
 ///
 /// - v (int, float, content, str): Value
 /// - theme (dictionary): Resolved theme
 /// -> str, content
 #let value-str(v, theme) = {
   if type(v) != int and type(v) != float { return v }
+  if type(theme.number-format) == function { return (theme.number-format)(v, digits: auto) }
   let a = calc.abs(v)
   let digits = if v == calc.round(v) { 0 } else if a >= 100 { 1 } else if a >= 1 { 2 } else {
     calc.min(6, int(calc.ceil(-calc.log(a, base: 10))) + 1)

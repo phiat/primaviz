@@ -1,6 +1,6 @@
 // pie.typ - Pie and donut charts
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": normalize-data, nonzero
+#import "../util.typ": normalize-data, nonzero, format-percent
 #import "../primitives/layout.typ": resolve-size
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
@@ -19,6 +19,9 @@
 /// - title (none, content): Optional chart title
 /// - show-legend (bool): Show category legend beside the chart
 /// - show-percentages (bool): Display percentage labels on slices
+/// - percent-texts (none, array): Ready-made texts, one per slice, shown
+///   instead of the computed percentages in the legend and on the slices (for
+///   example percentages rounded so that they add up to 100)
 /// - donut (bool): Cut out the center to create a donut chart
 /// - donut-ratio (float): Inner radius as fraction of outer radius (0 to 1)
 /// - subtitle (none, content): Optional subtitle below the title
@@ -31,6 +34,7 @@
   title: none,
   show-legend: true,
   show-percentages: true,
+  percent-texts: none,
   donut: false,
   donut-ratio: 0.4,
   subtitle: none,
@@ -45,6 +49,9 @@
   let (labels, values) = (norm.labels, norm.values)
   let total = nonzero(values.sum())
   let pcts = values.map(v => calc.round(v / total * 100, digits: 1))
+  assert(percent-texts == none or percent-texts.len() == values.len(),
+    message: "pie-chart: percent-texts (" + str(if percent-texts == none { 0 } else { percent-texts.len() }) + ") and values (" + str(values.len()) + ") must have same length")
+  let pct-text(i) = if percent-texts != none { percent-texts.at(i) } else { format-percent(values.at(i) / total * 100, t) }
 
   // Each slice's angular span, resolved once for wedges and labels alike.
   // Slices run clockwise from 12 o'clock (-90 in polar degrees, 0 = 3 o'clock).
@@ -60,7 +67,7 @@
   }
 
   // Legend column; the pie shrinks first if the container is narrow
-  let legend-entries = labels.enumerate().map(((i, lbl)) => [#lbl (#pcts.at(i)%)])
+  let legend-entries = labels.enumerate().map(((i, lbl)) => [#lbl (#pct-text(i))])
   let legend-on = show-legend and t.legend-position != "none"
   // (dozens of entries flow into columns instead of one column taller than the pie)
   let lg = side-legend(legend-entries, t, enabled: legend-on, max-height: size * 1.3, max-total: legend-room(size, avail.width, t))
@@ -73,7 +80,7 @@
   }
 
   // Percentage labels: inside the slice when they fit, outside when not
-  let label-text(s) = if s.pct > 0 and s.pct < 0.1 { "<0.1%" } else { str(s.pct) + "%" }
+  let label-text(s) = if s.pct > 0 and s.pct < 0.1 { "<0.1%" } else { pct-text(s.i) }
   let r-hole = if donut { donut-ratio } else { 0 }
   let plan(pie-r) = {
     let inside = ()

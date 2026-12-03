@@ -1,6 +1,6 @@
 // funnel.typ - Funnel chart for process/conversion stages
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": normalize-data, nonzero, contrast-text
+#import "../util.typ": normalize-data, nonzero, contrast-text, format-percent
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size, text-width, fit-font-size, spread-labels, place-centered
@@ -60,7 +60,7 @@
   let details = values.map(v => {
     let parts = ()
     if show-values { parts.push(value-str(v, t)) }
-    if show-percentages { parts.push(str(calc.round(v / first-val * 100, digits: 1)) + "%") }
+    if show-percentages { parts.push(format-percent(v / first-val * 100, t)) }
     if parts.len() > 0 { parts.join(" · ") } else { "" }
   })
 

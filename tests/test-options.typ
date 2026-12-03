@@ -52,3 +52,49 @@
    types: ("total", "pos", "neg", "subtotal", "pos", "total")),
   width: 300pt, height: 150pt, title: "explicit types",
 )
+
+== Number format function
+// A function `number-format` formats the numbers on axis ticks, value labels, row values
+// and gradient legends, and may return content
+#import "../src/util.typ": format-number
+#let fr(v, digits: auto) = {
+  let s = str(calc.round(v, digits: if digits == auto { 2 } else { digits }))
+  s.replace(".", ",") + "\u{202F}€"
+}
+#assert.eq(format-number(1234.5, digits: 2, mode: fr), "1234,5\u{202F}€")
+#assert.eq(format-number(1234.5, digits: 1, mode: (v, digits: auto) => [*#v*]), [*#1234.5*])
+#assert.eq(format-number(1234.5, digits: 1, mode: "plain"), "1234.5")
+#bar-chart(simple-data, width: 250pt, height: 150pt, show-values: true, title: "bar, function format", theme: (number-format: fr))
+#horizontal-bar-chart(simple-data, width: 250pt, show-values: true, title: "rows, function format", theme: (number-format: fr))
+#dumbbell-chart(
+  (labels: ("A", "B"), start-values: (12.5, 20), end-values: (18, 15.25)),
+  width: 250pt, title: "dumbbell, function format", theme: (number-format: fr),
+)
+#box-plot(
+  (labels: ("A",), boxes: ((min: 10, q1: 25, median: 35, q3: 50, max: 70),)),
+  width: 200pt, height: 150pt, show-values: true, title: "box plot, function format", theme: (number-format: (v, digits: auto) => [#v u]),
+)
+#heatmap(
+  (rows: ("a", "b"), cols: ("x", "y"), values: ((1.5, 2), (3, 40000))),
+  cell-size: 25pt, title: "gradient legend, function format", theme: (number-format: fr),
+)
+
+== Percent format function
+// A function `percent-format` formats the percentages that pie, funnel, waffle, progress
+// and ring charts print
+#import "../src/util.typ": format-percent
+#let fr-pct(v, digits: 1) = str(calc.round(v, digits: digits)).replace(".", ",") + "\u{202F}%"
+#assert.eq(format-percent(12.5, (percent-format: auto)), "12.5%")
+#assert.eq(format-percent(12.34, (percent-format: auto), digits: 0), "12%")
+#assert.eq(format-percent(12.5, (percent-format: fr-pct)), "12,5\u{202F}%")
+#assert.eq(format-percent(12.34, (percent-format: fr-pct), digits: 0), "12\u{202F}%")
+#let fr-theme = (percent-format: fr-pct)
+#pie-chart(simple-data, title: "pie, percent format", theme: fr-theme)
+#funnel-chart(simple-data, width: 250pt, title: "funnel, percent format", theme: fr-theme)
+#waffle-chart(simple-data, title: "waffle, percent format", theme: fr-theme)
+#progress-bar(72, title: "progress bar, percent format", theme: fr-theme)
+#circular-progress(45, title: "circular progress, percent format", theme: fr-theme)
+#ring-progress(
+  ((name: "Move", value: 75, max: 100), (name: "Stand", value: 10, max: 12)),
+  title: "rings, percent format", theme: fr-theme,
+)
