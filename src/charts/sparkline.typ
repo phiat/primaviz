@@ -1,7 +1,7 @@
 // sparkline.typ - Tiny inline charts for tables and running text
 #import "../theme.typ": _resolve-ctx, get-color
 #import "../primitives/layout.typ": resolve-size
-#import "../primitives/paths.typ": draw-polyline
+#import "../primitives/paths.typ": draw-polyline, place-dot
 
 /// Renders a tiny inline line chart (sparkline) suitable for tables and running text.
 ///
@@ -35,8 +35,7 @@
   } else if n == 1 {
     // Single value: just a dot in the center
     box(width: width, height: height, baseline: -3pt)[
-      #place(left + top, dx: width / 2 - 2pt, dy: height / 2 - 2pt,
-        circle(radius: 2pt, fill: c, stroke: none))
+      #place-dot(width / 2, height / 2, 2pt, fill: c)
     ]
   } else {
     let min-val = calc.min(..values)
@@ -77,8 +76,7 @@
       // Endpoint dot
       #if show-endpoint {
         let last = points.at(n - 1)
-        place(left + top, dx: last.at(0) - dot-r, dy: last.at(1) - dot-r,
-          circle(radius: dot-r, fill: c, stroke: none))
+        place-dot(last.at(0), last.at(1), dot-r, fill: c)
       }
     ]
   }
@@ -177,8 +175,7 @@
         let is-last = i == n - 1
         let r = if is-last { dot-size / 2 * 1.3 } else { dot-size / 2 }
         let dot-color = if is-last { c.darken(20%) } else { c }
-        place(left + top, dx: x - r, dy: y - r,
-          circle(radius: r, fill: dot-color, stroke: none))
+        place-dot(x, y, r, fill: dot-color)
       }
     ]
   }

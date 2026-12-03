@@ -2,6 +2,7 @@
 #import "../theme.typ": _resolve-ctx, get-color
 #import "../validate.typ": validate-slope-data
 #import "../primitives/container.typ": chart-container
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/layout.typ": resolve-size, text-width, text-height, fit-font-size, spread-labels
 #import "../primitives/rows.typ": value-str
 
@@ -120,8 +121,8 @@
         let color = get-color(t, i)
         let (y0, y1) = (ys-start.at(i), ys-end.at(i))
         place(left + top, line(start: (axis-x-left, y0), end: (axis-x-right, y1), stroke: line-width + color))
-        place(left + top, dx: axis-x-left - dot-r, dy: y0 - dot-r, circle(radius: dot-r, fill: color, stroke: t.marker-stroke))
-        place(left + top, dx: axis-x-right - dot-r, dy: y1 - dot-r, circle(radius: dot-r, fill: color, stroke: t.marker-stroke))
+        place-dot(axis-x-left, y0, dot-r, fill: color, stroke: t.marker-stroke)
+        place-dot(axis-x-right, y1, dot-r, fill: color, stroke: t.marker-stroke)
 
         // Left label, right-aligned against its axis
         let (yl, yr) = (ly-start.at(i), ly-end.at(i))

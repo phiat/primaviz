@@ -3,7 +3,7 @@
 #import "../validate.typ": validate-gantt-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size, text-width, text-height, label-stride, max-text-width, place-centered
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/rows.typ": row-layout, row-y, draw-x-axis, x-axis-extent
 
 /// Renders a Gantt chart — a timeline bar chart for project scheduling.
@@ -107,7 +107,7 @@
     if spots.all(sp => sp.x != none) { spots } else { none }
   } else { none }
   let legend = if show-legend and has-groups and direct == none {
-    draw-legend-auto(group-names.enumerate().map(((i, g)) => (name: g, color: get-color(t, i))), t, fit-width: true, max-width: legend-max-width(width, t))
+    series-legend(group-names.enumerate().map(((i, g)) => (name: g, color: get-color(t, i))), t, width)
   } else { none }
 
   chart-container(width, body-height, title, t, legend: legend, extra-legend-separation: extra-legend-separation)[

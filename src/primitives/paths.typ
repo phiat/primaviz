@@ -33,3 +33,23 @@
     )
   )
 }
+
+/// Places a circle of radius `r` centred on (`x`, `y`).
+///
+/// - x (length): Centre x
+/// - y (length): Centre y
+/// - r (length): Radius
+/// - fill (none, color, gradient): Fill of the circle
+/// - stroke (none, length, color, stroke): Outline of the circle
+/// -> content
+#let place-dot(x, y, r, fill: none, stroke: none) = place(left + top, dx: x - r, dy: y - r,
+  circle(radius: r, fill: fill, stroke: stroke))
+
+/// Room a marker needs at each end of an axis: half of the point `size` when the
+/// points are shown and half of the `line-width` otherwise, plus 1pt.
+///
+/// - show-points (bool): Whether the points are drawn
+/// - size (length): Point diameter
+/// - line-width (length): Line thickness
+/// -> length
+#let marker-inset(show-points, size, line-width) = (if show-points { size } else { line-width }) / 2 + 1pt

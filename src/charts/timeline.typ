@@ -3,6 +3,7 @@
 #import "../validate.typ": validate-timeline-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size
+#import "../primitives/paths.typ": place-dot
 
 /// Renders a vertical event timeline — a series of dated events along a
 /// central vertical line, alternating left and right for visual variety.
@@ -100,8 +101,7 @@
           line(start: (0pt, 0pt), end: (arm-length, 0pt), stroke: t.stroke-thin + t.text-color-light))
 
         // Marker on the spine
-        place(left + top, dx: center-x - marker-size / 2, dy: y-pos - marker-size / 2,
-          circle(radius: marker-size / 2, fill: get-color(t, color-idx), stroke: t.marker-stroke))
+        place-dot(center-x, y-pos, marker-size / 2, fill: get-color(t, color-idx), stroke: t.marker-stroke)
 
         let text-x = if is-left { margin } else { center-x + arm-length + text-gap }
         place(left + top, dx: text-x, dy: y-pos - blocks.at(i).h / 2, blocks.at(i).body)

@@ -4,6 +4,7 @@
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/polar.typ": place-wedge, separator-stroke
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/polar-labels.typ": place-centred, place-outside-labels, polar-fit-radius, polar-label-extent, wrap-label
 #import "../primitives/layout.typ": resolve-size
 
@@ -87,7 +88,7 @@
       // Scale: a hairline circle per tick, the first being the baseline
       #for v in scale.ticks {
         let rr = radius-of(v)
-        place(left + top, dx: cx - rr, dy: cy - rr, circle(radius: rr, stroke: t.grid-stroke))
+        place-dot(cx, cy, rr, stroke: t.grid-stroke)
       }
 
       // Bars

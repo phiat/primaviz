@@ -1,13 +1,13 @@
 // gauge.typ - Gauge/dial and progress indicators
 #import "../theme.typ": _resolve-ctx, get-color, _shade
-#import "../util.typ": nonzero, clamp, normalize-data, format-percent, format-label, own-digits
+#import "../util.typ": nonzero, clamp, normalize-data, format-percent, format-label, own-digits, contrast-text
 #import "../validate.typ": validate-number, validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/title.typ": draw-title
 #import "../primitives/polar.typ": place-wedge, place-arc-band, separator-stroke
-#import "../primitives/polar-labels.typ": label-ink, fit-text-size
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/radial.typ": title-for-size
-#import "../primitives/layout.typ": resolve-size
+#import "../primitives/layout.typ": resolve-size, fit-text-size
 
 // A theme with a background (a dark one) brings it behind these standalone
 // indicators, padded as a chart container pads a chart: their title and values
@@ -117,8 +117,7 @@
       #place(left + top, line(start: (cx, cy),
         end: (cx + r * 0.85 * calc.cos(needle-angle), cy + r * 0.85 * calc.sin(needle-angle)),
         stroke: needle-color + calc.max(1pt, size * 0.016)))
-      #place(left + top, dx: cx - cap-r, dy: cy - cap-r,
-        circle(radius: cap-r, fill: needle-color, stroke: none))
+      #place-dot(cx, cy, cap-r, fill: needle-color)
 
       // Scale ends, centred under the band
       #for (v, sign) in ((min-val, -1), (max-val, 1)) {
@@ -186,7 +185,7 @@
   let fill-w = width * progress
   let inside = progress > 0 and fill-w >= pct-w + 2 * pad
   let pct-x = if inside { fill-w - pad - pct-w } else { calc.min(fill-w + pad, width - pad - pct-w) }
-  let pct-ink = if inside { label-ink(bar-color, t) } else { t.text-color }
+  let pct-ink = if inside { contrast-text(bar-color, theme: t) } else { t.text-color }
 
   _backed(t, box(width: width)[
     #stack(dir: ttb, spacing: 3pt,

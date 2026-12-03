@@ -4,6 +4,7 @@
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis, value-text, compact-text
 #import "../primitives/layout.typ": resolve-size, spread-labels, boxes-overlap
+#import "../primitives/paths.typ": place-dot
 
 /// Renders a box-and-whisker plot for comparing distributions.
 ///
@@ -82,8 +83,7 @@
           stroke: stroke-width * 2 + t.text-color-inverse))
 
         for o in b.at("outliers", default: ()) {
-          place(left + top, dx: cx - outlier-radius, dy: py(o) - outlier-radius,
-            circle(radius: outlier-radius, fill: color, stroke: none))
+          place-dot(cx, py(o), outlier-radius, fill: color)
         }
       }
 

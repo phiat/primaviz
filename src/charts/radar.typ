@@ -1,11 +1,12 @@
 // radar.typ - Radar/spider charts
 #import "../theme.typ": _resolve-ctx, get-color, _page-color
-#import "../util.typ": nonzero, format-label, own-digits
+#import "../util.typ": nonzero, format-label, own-digits, legible
 #import "../validate.typ": validate-series-data
-#import "../primitives/container.typ": chart-container
+#import "../primitives/container.typ": chart-container, legend-gap
 #import "../primitives/layout.typ": resolve-size
 #import "../primitives/polar.typ": polar-pt
-#import "../primitives/polar-labels.typ": legible, polar-fit-radius, polar-label-extent, place-outside-labels, wrap-label
+#import "../primitives/paths.typ": place-dot
+#import "../primitives/polar-labels.typ": polar-fit-radius, polar-label-extent, place-outside-labels, wrap-label
 #import "../primitives/radial.typ": side-legend, split-width
 
 /// Renders a radar (spider) chart for comparing series across multiple axes.
@@ -53,7 +54,7 @@
   // Legend column (several series only); the chart shrinks first if narrow
   let lg = side-legend(series.map(s => s.name), t,
     enabled: show-legend and t.legend-position != "none" and series.len() > 1, max-width: 120pt)
-  let legend-side = if lg.legend != none { 10pt + lg.width + extra-legend-separation } else { 0pt }
+  let legend-side = if lg.legend != none { legend-gap + lg.width + extra-legend-separation } else { 0pt }
   let (size, _) = split-width(size, legend-side, avail.width, t)
   let (cx, cy) = (size / 2, size / 2)
 
@@ -118,8 +119,7 @@
         place(left + top, polygon(fill: color.transparentize(100% - fill-opacity),
           stroke: color + calc.max(0.4pt, size / 250), ..pts))
         for pt in pts {
-          place(left + top, dx: pt.at(0) - dot-r, dy: pt.at(1) - dot-r,
-            circle(radius: dot-r, fill: color, stroke: t.marker-stroke))
+          place-dot(pt.at(0), pt.at(1), dot-r, fill: color, stroke: t.marker-stroke)
         }
       }
 

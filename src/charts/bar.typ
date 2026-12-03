@@ -4,7 +4,7 @@
 #import "../validate.typ": validate-simple-data, validate-series-data, validate-grouped-stacked-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, baseline-axis, category-axis, fit-label-size, value-text
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/polar.typ": separator-stroke
 #import "../primitives/layout.typ": resolve-size, pin
 #import "../primitives/row-chart.typ": row-chart
@@ -131,7 +131,7 @@
   let n = values.len()
   let (width, height) = resolve-size(width, height, size, n: n, theme: t)
   let errs = normalize-errors(errors, n)
-  let strs = values.map(v => value-text(v, t))
+  let strs = if show-values { values.map(v => value-text(v, t)) }
 
   // The axis covers the error bars too
   let lo = calc.min(..values.enumerate().map(((i, v)) => v - if errs != none { errs.at(i).low } else { 0 }))
@@ -148,7 +148,7 @@
     p => {
       let (px, py) = (p.px, p.py)
       let bw = _slot-cap(t, p.X.pitch * bar-width)
-      let vsize = fit-label-size(strs, p.X.pitch, t.value-label-size)
+      let vsize = if show-values { fit-label-size(strs, p.X.pitch, t.value-label-size) }
       let err-stroke = t.stroke-thin + if error-color != auto { error-color } else { t.text-color }
       for (i, val) in values.enumerate() {
         let cx = px(i)
@@ -165,7 +165,7 @@
         }
 
         // Value label sits just beyond the bar end (and its error bar)
-        if show-values and vsize != none {
+        if vsize != none {
           let above = val >= 0
           let reach = if errs != none { if above { errs.at(i).high } else { errs.at(i).low } } else { 0 }
           let end = py(val + if above { reach } else { -reach })
@@ -218,7 +218,7 @@
     y: baseline-axis(calc.min(..all-values), calc.max(..all-values), y-label),
     baseline: (y: 0), annotations: annotations,
     title: title, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
+    legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend),
     p => {
       let (px, py) = (p.px, p.py)
       // The bars of a group share 80% of its slot, centred on it
@@ -271,7 +271,7 @@
     y: baseline-axis(calc.min(..stacks.map(s => s.lo)), calc.max(..stacks.map(s => s.hi)), y-label),
     baseline: (y: 0), annotations: annotations,
     title: title, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
+    legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend),
     p => {
       let (px, py) = (p.px, p.py)
       for (i, stack) in stacks.enumerate() {
@@ -342,7 +342,7 @@
     y: baseline-axis(calc.min(..all.map(s => s.lo)), calc.max(..all.map(s => s.hi)), y-label),
     baseline: (y: 0), annotations: annotations,
     title: title, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(segment-names, t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
+    legend: series-legend(segment-names, t, width, show-legend: show-legend),
     p => {
       let (px, py) = (p.px, p.py)
       // The groups of a label share 85% of its slot, centred on it
