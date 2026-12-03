@@ -1,7 +1,7 @@
 // test-util.typ — Assertions on the pure helpers in util.typ: contrast, colour ramps,
 // error normalisation, nice ticks and the calendar
 
-#import "../src/util.typ": contrast-ratio, contrast-text, lerp-color, heat-color, normalize-errors, nice-ticks, day-of-week
+#import "../src/util.typ": format-number, contrast-ratio, contrast-text, lerp-color, heat-color, normalize-errors, nice-ticks, day-of-week
 
 #set page(margin: 0.5cm)
 
@@ -11,6 +11,18 @@
 #let close(a, b, eps: 1e-6) = calc.abs(a - b) < eps
 // Two colours whose rgb components differ by under half a percent
 #let same-color(a, b) = rgb(a).components().zip(rgb(b).components()).all(((x, y)) => calc.abs(x / 1% - y / 1%) < 0.5)
+
+== format-number
+// `str` writes a negative number with a true minus sign (U+2212) on current compilers and a
+// hyphen on older ones, so the comparison treats the two as the same
+#let ascii(s) = s.replace("−", "-")
+#assert.eq(format-number(1234.5, digits: 1, mode: "comma"), "1,234.5")
+#assert.eq(ascii(format-number(-123, digits: 0, mode: "comma")), "-123")
+#assert.eq(ascii(format-number(-1234.5, digits: 1, mode: "comma")), "-1,234.5")
+#assert.eq(ascii(format-number(-999999, digits: 0, mode: "comma")), "-999,999")
+#assert.eq(ascii(format-number(-123, digits: 0, mode: "plain")), "-123")
+#assert.eq(ascii(format-number(-12.5, digits: 1, mode: "percent")), "-12.5%")
+#assert.eq(format-number(15000, digits: 1, mode: "si"), "15k")
 
 == contrast-ratio and contrast-text
 // WCAG: black on white is 21:1, a colour on itself is 1:1, the ratio is symmetric
