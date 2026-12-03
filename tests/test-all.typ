@@ -56,3 +56,9 @@
 #include "test-spread.typ"
 #pagebreak()
 #include "stress-spread.typ"
+#pagebreak()
+#include "test-util.typ"
+#pagebreak()
+#include "test-seed-override.typ"
+#pagebreak()
+#include "test-scaling-visual.typ"
