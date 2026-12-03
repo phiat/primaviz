@@ -1,7 +1,7 @@
 // data.typ — Helpers for loading and reshaping JSON into chart-ready formats
 //
 // Usage:
-//   #import "@preview/primaviz:0.14.0": *
+//   #import "@preview/primaviz:0.15.0": *
 //   #let raw = json("sales.json")
 //   #bar-chart(load-simple(raw))
 
