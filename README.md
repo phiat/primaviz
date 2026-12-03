@@ -308,6 +308,8 @@ Category labels are all kept whenever that is possible at a legible size: flat, 
 
 `pie-chart` also takes `percent-texts`, one ready-made text per slice, for percentages that have to be rounded to add up to 100.
 
+A function `number-format` also formats the numbers the charts print on their own, with `digits: auto`: heatmap and correlation cells, the gauge value and scale ends, radial-bar values, the radar scale, the bubble size legend, sankey node values, parliament legend counts, the `value / max` of rings, and the value on metric cards. A function `percent-format` also formats the delta on metric cards. The string modes of `number-format` apply to axis ticks, value labels and legends.
+
 ### Theme from JSON
 
 Build a theme from a JSON tokens file (e.g., exported from a CSS design system):

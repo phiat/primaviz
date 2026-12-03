@@ -1,19 +1,19 @@
 // metric.typ - Dashboard KPI tiles with big number, label, delta, and optional sparkline
 #import "../theme.typ": _resolve-ctx
-#import "../util.typ": format-number
+#import "../util.typ": format-number, format-label, format-percent
 #import "../primitives/layout.typ": resolve-size
 #import "../primitives/polar-labels.typ": fit-text-size, legible
 #import "../primitives/status.typ": status-colors
 #import "sparkline.typ": sparkline
 
 // The text a tile shows for `value`
-#let _display-value(value, format, suffix) = {
+#let _display-value(value, format, suffix, t) = {
   let shown = if type(value) == str {
     value
   } else if format != none {
     format-number(value, mode: format)
   } else {
-    format-number(value)
+    format-label(value, t, format-number(value))
   }
   if suffix != none { shown + suffix } else { shown }
 }
@@ -56,7 +56,7 @@
   let card-fill = if t.background != none { t.background } else { white }
   let status = status-colors(t)
 
-  let display-value = _display-value(value, format, suffix)
+  let display-value = _display-value(value, format, suffix, t)
 
   // The headline number is as big as the theme says, or as big as the card is
   // wide (a narrow tile in a row of many would otherwise spill over its neighbours)
@@ -71,7 +71,8 @@
       else { status.negative }
     let arrow = if delta > 0 { "▲" } else if delta == 0 { "–" } else { "▼" }
     let sign = if delta > 0 { "+" } else { "" }
-    text(size: t.axis-title-size, fill: legible(delta-color, card-fill, min-ratio: 4.0), weight: "semibold")[#arrow #sign#calc.round(delta, digits: 1)%]
+    let delta-text = if type(t.percent-format) == function { format-percent(delta, t) } else { [#calc.round(delta, digits: 1)%] }
+    text(size: t.axis-title-size, fill: legible(delta-color, card-fill, min-ratio: 4.0), weight: "semibold")[#arrow #sign#delta-text]
   }
 
   // The trend is a sparkline, coloured by direction
@@ -123,7 +124,7 @@
     // fits its tile, so the tiles match
     let t = _resolve-ctx(theme)
     let value-size = _fit-value-size(
-      metrics.map(m => _display-value(m.at("value", default: 0), m.at("format", default: none), m.at("suffix", default: none))),
+      metrics.map(m => _display-value(m.at("value", default: 0), m.at("format", default: none), m.at("suffix", default: none), t)),
       card-w - 24pt, t.title-size * 2, t.axis-label-size)
     let card(m, h) = metric-card(
       value-size: value-size,

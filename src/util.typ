@@ -278,6 +278,18 @@
   else { format-number(val, digits: digits, mode: "percent") }
 }
 
+/// Formats a number that a chart prints as a label. When the theme's `number-format`
+/// is a function, it formats the number with `digits: auto`; otherwise `plain` is
+/// returned, the text the chart builds itself.
+///
+/// - val (int, float): The number
+/// - t (dictionary): Resolved theme
+/// - plain (int, float, str, content): The chart's own text for the number
+/// -> int, float, str, content
+#let format-label(val, t, plain) = {
+  if type(t.number-format) == function { (t.number-format)(val, digits: auto) } else { plain }
+}
+
 /// Sorts a simple data dictionary by values.
 ///
 /// - data (dictionary): Dict with `labels` and `values` arrays
