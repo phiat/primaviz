@@ -1,6 +1,7 @@
 // dashboard.typ - Dashboard layout primitives (card, compact-table, alert, badge, separator)
 #import "../theme.typ": _resolve-ctx, _is-dark, _shade, _page-color
-#import "../primitives/polar-labels.typ": label-ink, legible
+#import "../util.typ": contrast-text
+#import "../primitives/polar-labels.typ": legible
 #import "../primitives/status.typ": status-colors
 
 /// Renders a themed card container with optional title and description.
@@ -71,7 +72,7 @@
     stroke: (x, y) => (bottom: rule),
     inset: (x: t.axis-label-gap * 0.8, y: t.axis-label-gap * 0.6),
     fill: (_, row) => if row == 0 { header-fill } else if calc.rem(row, 2) == 0 { alt-fill } else { fill },
-    ..headers.map(h => text(size: t.axis-label-size, weight: "bold", fill: label-ink(header-fill, t), upper(h))),
+    ..headers.map(h => text(size: t.axis-label-size, weight: "bold", fill: contrast-text(header-fill, theme: t), upper(h))),
     ..rows.flatten().enumerate().map(((i, cell)) => {
       let col = calc.rem(i, headers.len())
       text(
@@ -139,11 +140,11 @@
 
   // Text on a coloured badge is whichever colour reads on it
   let styles = (
-    default: (bg: primary, fg: label-ink(primary, t)),
-    secondary: (bg: secondary, fg: label-ink(secondary, t)),
-    destructive: (bg: destructive, fg: label-ink(destructive, t)),
+    default: (bg: primary, fg: contrast-text(primary, theme: t)),
+    secondary: (bg: secondary, fg: contrast-text(secondary, theme: t)),
+    destructive: (bg: destructive, fg: contrast-text(destructive, theme: t)),
     outline: (bg: fill-bg, fg: t.text-color),
-    success: (bg: success, fg: label-ink(success, t)),
+    success: (bg: success, fg: contrast-text(success, theme: t)),
   )
   let s = styles.at(variant, default: styles.default)
   box(

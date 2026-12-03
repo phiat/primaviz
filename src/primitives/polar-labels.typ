@@ -3,7 +3,7 @@
 // Every radial chart answers the same four questions about a label, and
 // answers them here so a fix lands everywhere:
 //
-//   readable?   label-ink / legible      text colour that works on a fill / the page
+//   readable?   legible                  a mark colour that works as text on the page
 //   inside?     fit-wedge-label          largest size, best spot, best orientation
 //   outside?    place-outside-labels     around a circle, no collisions, leader if moved
 //   room?       polar-fit-radius         biggest circle that leaves room for them
@@ -21,20 +21,7 @@
 // ── Colour ──────────────────────────────────────────────────────────────
 
 // luminance and contrast-ratio live in util.typ (one WCAG implementation)
-#import "../util.typ": luminance, contrast-ratio, contrast-text
-
-/// Text colour for a label drawn on a filled mark.
-///
-/// Takes the theme's own text colours, darker first, and uses the first with
-/// at least `min-ratio` contrast against the fill; if neither reaches it,
-/// black or white, whichever is stronger. (A fixed "inverse" colour is
-/// unreadable on half a palette: white on yellow is 1.7:1.)
-///
-/// - fill (color): The mark's fill
-/// - theme (dictionary): Resolved theme
-/// - min-ratio (float): Contrast ratio worth keeping a theme colour for
-/// -> color
-#let label-ink(fill, theme, min-ratio: 4.5) = contrast-text(fill, theme: theme, min-ratio: min-ratio)
+#import "../util.typ": luminance, contrast-ratio
 
 /// The colour a mark is drawn in, nudged until text in it is readable on
 /// the page: pale palette colours (yellow, pink) vanish as text on white.

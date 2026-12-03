@@ -1,12 +1,12 @@
 // pie.typ - Pie and donut charts
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": normalize-data, nonzero, format-percent
+#import "../util.typ": normalize-data, nonzero, format-percent, contrast-text
 #import "../primitives/layout.typ": resolve-size
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/polar.typ": place-wedge, separator-stroke
 #import "../primitives/paths.typ": place-dot
-#import "../primitives/polar-labels.typ": label-ink, fit-wedge-label, place-centred, place-outside-labels, polar-label-extent
+#import "../primitives/polar-labels.typ": fit-wedge-label, place-centred, place-outside-labels, polar-label-extent
 #import "../primitives/radial.typ": legend-left, legend-room, side-legend, split-width
 
 /// Renders a pie or donut chart from label-value data.
@@ -88,7 +88,7 @@
     let outside = ()
     if show-percentages {
       for s in slices.filter(s => s.span > 0) {
-        let ink = label-ink(get-color(t, s.i), t)
+        let ink = contrast-text(get-color(t, s.i), theme: t)
         let make(sz) = text(size: sz, weight: "bold", fill: ink, top-edge: "cap-height", bottom-edge: "baseline")[#label-text(s)]
         let r-in = pie-r * r-hole
         let fit = fit-wedge-label(make, s.mid, s.span / 2, r-in, pie-r, t.value-label-size, t.axis-label-size,
