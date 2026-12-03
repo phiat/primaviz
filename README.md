@@ -299,6 +299,15 @@ Category labels are all kept whenever that is possible at a legible size: flat, 
 #pie-chart(data, percent-texts: ("12,5 %", "37,5 %", "50 %"))  // ready-made percentage texts, one per slice
 ```
 
+`percent-format` takes a function of the same shape for the percentages the charts compute: pie legend and slice labels, funnel shares, waffle legend and labels, progress bars and rings. `value` is on a 0 to 100 scale and `digits` is the number of decimals the default format shows:
+
+```typst
+#let fr-pct(v, digits: 1) = str(calc.round(v, digits: digits)).replace(".", ",") + "\u{202F}%"
+#pie-chart(data, theme: (percent-format: fr-pct))  // 12,5 %
+```
+
+`pie-chart` also takes `percent-texts`, one ready-made text per slice, for percentages that have to be rounded to add up to 100.
+
 ### Theme from JSON
 
 Build a theme from a JSON tokens file (e.g., exported from a CSS design system):

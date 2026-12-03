@@ -1,6 +1,6 @@
 // pie.typ - Pie and donut charts
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": normalize-data, nonzero
+#import "../util.typ": normalize-data, nonzero, format-percent
 #import "../primitives/layout.typ": resolve-size
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
@@ -20,8 +20,8 @@
 /// - show-legend (bool): Show category legend beside the chart
 /// - show-percentages (bool): Display percentage labels on slices
 /// - percent-texts (none, array): Ready-made texts, one per slice, shown
-///   instead of the computed `12.5%` in the legend and on the slices (for
-///   example locale-formatted `12,5 %`)
+///   instead of the computed percentages in the legend and on the slices (for
+///   example percentages rounded so that they add up to 100)
 /// - donut (bool): Cut out the center to create a donut chart
 /// - donut-ratio (float): Inner radius as fraction of outer radius (0 to 1)
 /// - subtitle (none, content): Optional subtitle below the title
@@ -51,7 +51,7 @@
   let pcts = values.map(v => calc.round(v / total * 100, digits: 1))
   assert(percent-texts == none or percent-texts.len() == values.len(),
     message: "pie-chart: percent-texts (" + str(if percent-texts == none { 0 } else { percent-texts.len() }) + ") and values (" + str(values.len()) + ") must have same length")
-  let pct-text(i) = if percent-texts != none { percent-texts.at(i) } else [#pcts.at(i)%]
+  let pct-text(i) = if percent-texts != none { percent-texts.at(i) } else { format-percent(values.at(i) / total * 100, t) }
 
   // Each slice's angular span, resolved once for wedges and labels alike.
   // Slices run clockwise from 12 o'clock (-90 in polar degrees, 0 = 3 o'clock).
@@ -80,7 +80,7 @@
   }
 
   // Percentage labels: inside the slice when they fit, outside when not
-  let label-text(s) = if percent-texts != none { pct-text(s.i) } else if s.pct > 0 and s.pct < 0.1 { "<0.1%" } else { str(s.pct) + "%" }
+  let label-text(s) = if s.pct > 0 and s.pct < 0.1 { "<0.1%" } else { pct-text(s.i) }
   let r-hole = if donut { donut-ratio } else { 0 }
   let plan(pie-r) = {
     let inside = ()

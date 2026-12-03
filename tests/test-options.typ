@@ -54,8 +54,8 @@
 )
 
 == Number format function
-// A function `number-format` formats every number the charts print (ticks, value
-// labels, row values, legends) and may return content
+// A function `number-format` formats the numbers on axis ticks, value labels, row values
+// and gradient legends, and may return content
 #import "../src/util.typ": format-number
 #let fr(v, digits: auto) = {
   let s = str(calc.round(v, digits: if digits == auto { 2 } else { digits }))
@@ -77,4 +77,24 @@
 #heatmap(
   (rows: ("a", "b"), cols: ("x", "y"), values: ((1.5, 2), (3, 40000))),
   cell-size: 25pt, title: "gradient legend, function format", theme: (number-format: fr),
+)
+
+== Percent format function
+// A function `percent-format` formats the percentages that pie, funnel, waffle, progress
+// and ring charts print
+#import "../src/util.typ": format-percent
+#let fr-pct(v, digits: 1) = str(calc.round(v, digits: digits)).replace(".", ",") + "\u{202F}%"
+#assert.eq(format-percent(12.5, (percent-format: auto)), "12.5%")
+#assert.eq(format-percent(12.34, (percent-format: auto), digits: 0), "12%")
+#assert.eq(format-percent(12.5, (percent-format: fr-pct)), "12,5\u{202F}%")
+#assert.eq(format-percent(12.34, (percent-format: fr-pct), digits: 0), "12\u{202F}%")
+#let fr-theme = (percent-format: fr-pct)
+#pie-chart(simple-data, title: "pie, percent format", theme: fr-theme)
+#funnel-chart(simple-data, width: 250pt, title: "funnel, percent format", theme: fr-theme)
+#waffle-chart(simple-data, title: "waffle, percent format", theme: fr-theme)
+#progress-bar(72, title: "progress bar, percent format", theme: fr-theme)
+#circular-progress(45, title: "circular progress, percent format", theme: fr-theme)
+#ring-progress(
+  ((name: "Move", value: 75, max: 100), (name: "Stand", value: 10, max: 12)),
+  title: "rings, percent format", theme: fr-theme,
 )

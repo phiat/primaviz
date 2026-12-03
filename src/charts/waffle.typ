@@ -1,6 +1,6 @@
 // waffle.typ - Waffle chart (grid of squares showing proportions)
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": normalize-data, nonzero
+#import "../util.typ": normalize-data, nonzero, format-percent
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/legend.typ": draw-legend-vertical
@@ -54,11 +54,11 @@
 
   // Legend entries, "name (share)": the legend is as wide as its longest
   // entry, measured, and never more than 40% of the room
-  let percentages = values.map(v => calc.round(v / raw-sum * 100, digits: 1))
+  let percentages = values.map(v => v / raw-sum * 100)
   let legend-entries = ()
   if show-legend {
     for i in range(n) {
-      let pct = str(percentages.at(i)) + "%"
+      let pct = format-percent(percentages.at(i), t)
       legend-entries.push(if show-values { labels.at(i) + " (" + pct + ")" } else { labels.at(i) })
     }
   }
@@ -156,7 +156,7 @@
       #box(width: body-w, height: grid-height)[
         #place(left + top, cells)
         #for k in range(n) {
-          let pct = str(percentages.at(k)) + "%"
+          let pct = format-percent(percentages.at(k), t)
           if ys.at(k) != none { place-centered(grid-width + 10pt, ys.at(k), grid(columns: (auto, auto), column-gutter: 4pt, align: horizon,
             rect(width: sw, height: sw, fill: get-color(t, k), radius: 1pt),
             text(size: lsz, fill: t.text-color)[#labels.at(k)#if show-values [ #text(fill: t.text-color-light)[#pct]]])) }

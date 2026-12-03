@@ -1,6 +1,6 @@
 // gauge.typ - Gauge/dial and progress indicators
 #import "../theme.typ": _resolve-ctx, get-color, _shade
-#import "../util.typ": nonzero, clamp, normalize-data
+#import "../util.typ": nonzero, clamp, normalize-data, format-percent
 #import "../validate.typ": validate-number, validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/title.typ": draw-title
@@ -180,7 +180,7 @@
   // theme's smallest type, and no label at all in a bar too thin to hold one
   let pct-size = calc.max(t.axis-label-size, calc.min(t.value-label-size, (height - 3pt) / 0.7))
   let pct-text(ink) = text(size: pct-size, weight: "bold", fill: ink,
-    top-edge: "cap-height", bottom-edge: "baseline")[#calc.round(progress * 100, digits: 0)%]
+    top-edge: "cap-height", bottom-edge: "baseline")[#format-percent(progress * 100, t, digits: 0)]
   let pct-w = measure(pct-text(black)).width
   let pad = calc.max(4pt, corner * 0.8)
   let fill-w = width * progress
@@ -239,7 +239,7 @@
   let ring-r = size / 2 - sw / 2
 
   // The percentage, as big as the hole allows
-  let pct-text(sz) = text(size: sz, weight: "bold", fill: t.text-color, top-edge: "cap-height", bottom-edge: "baseline")[#calc.round(progress * 100, digits: 0)%]
+  let pct-text(sz) = text(size: sz, weight: "bold", fill: t.text-color, top-edge: "cap-height", bottom-edge: "baseline")[#format-percent(progress * 100, t, digits: 0)]
   let pct-size = fit-text-size(pct-text, (ring-r - sw / 2) * 1.5, t.value-label-size, t.axis-label-size)
 
   _backed(t, box(width: size)[

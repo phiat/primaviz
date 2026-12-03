@@ -265,6 +265,19 @@
   }
 }
 
+/// Formats a percentage for display. When the theme's `percent-format` is a
+/// function, it formats the number; otherwise the result is `format-number` in
+/// `"percent"` mode (`12.5%`).
+///
+/// - val (int, float): The percentage, on a 0 to 100 scale
+/// - t (dictionary): Resolved theme
+/// - digits (int): Decimal places of the default format, also passed to a function
+/// -> str, content
+#let format-percent(val, t, digits: 1) = {
+  if type(t.percent-format) == function { (t.percent-format)(val, digits: digits) }
+  else { format-number(val, digits: digits, mode: "percent") }
+}
+
 /// Sorts a simple data dictionary by values.
 ///
 /// - data (dictionary): Dict with `labels` and `values` arrays

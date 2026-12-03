@@ -1,6 +1,6 @@
 // rings.typ - Donut progress / fitness rings chart (Apple Watch style)
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": nonzero
+#import "../util.typ": nonzero, format-percent
 #import "../validate.typ": validate-ring-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size
@@ -38,12 +38,12 @@
   let n = entries.len()
   let colors = array.range(n).map(i => get-color(t, i))
   let bg = if t.background != none { t.background } else { white }
-  let pct(e) = calc.round(e.value / nonzero(e.max) * 100, digits: 0)
+  let pct(e) = format-percent(e.value / nonzero(e.max) * 100, t, digits: 0)
 
   // Label column: swatch, name, and value / max under it
   let sw = t.legend-swatch-size
   let name-text(e) = text(size: t.legend-size, weight: "bold", fill: t.text-color)[#e.name]
-  let value-text(e) = text(size: t.value-label-size, fill: t.text-color-light)[#e.value / #e.max (#pct(e)%)]
+  let value-text(e) = text(size: t.value-label-size, fill: t.text-color-light)[#e.value / #e.max (#pct(e))]
   let col-w = if show-labels {
     sw + 6pt + 2pt + calc.max(..entries.map(e => calc.max(measure(name-text(e)).width, if show-values { measure(value-text(e)).width } else { 0pt })))
   } else { 0pt }
