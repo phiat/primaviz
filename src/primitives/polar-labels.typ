@@ -97,27 +97,28 @@
 /// - pad (length): Clearance to keep from every edge
 /// -> bool
 #let rect-in-wedge(r, mid, w, h, r-in, r-out, half-span, rot: 0, pad: 1pt) = {
-  let (r, w, h, r-in, r-out, pad) = (r, w, h, r-in, r-out, pad).map(x => x / 1pt)
+  let (r, w, h, r-in, r-out, pad) = (r / 1pt, w / 1pt, h / 1pt, r-in / 1pt, r-out / 1pt, pad / 1pt)
   let (px, py) = (r * calc.cos(mid * 1deg), r * calc.sin(mid * 1deg))
   let (cr, sr) = (calc.cos(rot * 1deg), calc.sin(rot * 1deg))
-  let ok = true
+  let reach = r-out - pad
+  let convex = half-span < 90
   for (sx, sy) in ((-1, -1), (1, -1), (1, 1), (-1, 1)) {
     let (u, v) = (sx * w / 2, sy * h / 2)
     let (x, y) = (px + u * cr - v * sr, py + u * sr + v * cr)
     let rho = calc.sqrt(x * x + y * y)
-    if rho > r-out - pad { ok = false }
-    if half-span < 90 and rho > 0.001 {
-      let off = calc.abs(_wrap(calc.atan2(x, y).deg() - mid))
-      if off > half-span - pad / rho * 57.2958 { ok = false }
+    if rho > reach { return false }
+    if convex and rho > 0.001 {
+      let off = calc.abs(calc.rem-euclid(calc.atan2(x, y).deg() - mid + 180, 360) - 180)
+      if off > half-span - pad / rho * 57.2958 { return false }
     }
   }
-  if ok and r-in > 0 {
+  if r-in > 0 {
     // the rectangle's nearest point to the centre must clear the hole
     let (lu, lv) = (-px * cr - py * sr, px * sr - py * cr)
     let (du, dv) = (lu - calc.max(-w / 2, calc.min(w / 2, lu)), lv - calc.max(-h / 2, calc.min(h / 2, lv)))
-    if calc.sqrt(du * du + dv * dv) < r-in + pad { ok = false }
+    if calc.sqrt(du * du + dv * dv) < r-in + pad { return false }
   }
-  ok
+  true
 }
 
 /// Finds the biggest label that fits inside a wedge and where it sits.
@@ -328,9 +329,13 @@
       // touches one before it
       let tight = (false,) * n
       for a in range(n) {
+        let (ra, la) = (rs.at(a), lv.at(a))
         for b in range(a + 1, n) {
-          if lv.at(a) == lv.at(b) and _touch(rs.at(a), rs.at(b), sep) {
-            for c in range(a + 1, b + 1) { if lv.at(c) == lv.at(a) { tight.at(c) = true } }
+          if lv.at(b) != la { continue }
+          let rb = rs.at(b)
+          if (ra.lx < rb.lx + rb.w + sep and rb.lx < ra.lx + ra.w + sep and
+            ra.ly < rb.ly + rb.h + sep and rb.ly < ra.ly + ra.h + sep) {
+            for c in range(a + 1, b + 1) { if lv.at(c) == la { tight.at(c) = true } }
           }
         }
       }
