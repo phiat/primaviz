@@ -161,12 +161,11 @@ render-update:
     cp /tmp/primaviz-render.sha256 tests/render-baseline.sha256
     typst --version > tests/render-baseline.version
 
-# Clean generated artifacts and stale temp screenshots
+# Remove the PDFs that demo, demos, showcase, test and the watch recipes write
 clean:
     rm -f examples/*.pdf examples/demos/*.pdf tests/*.pdf
-    rm -f screenshots/showcase-*.png screenshots/demo-*-check*.png
 
-# Clean screenshots too (for full regeneration)
+# Remove the PDFs and the screenshots (for full regeneration)
 clean-all: clean
     rm -f screenshots/demo/*.png screenshots/showcase/*.png
 
