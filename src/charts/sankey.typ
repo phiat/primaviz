@@ -82,7 +82,7 @@
   // Node labels: [name (value)]; the outer columns keep theirs in a gutter
   // measured from the labels (first column on the left, last on the right)
   let label-size = calc.min(t.axis-label-size, calc.max(5pt, height / 25))
-  let label-of(i) = if show-values { [#nodes.at(i) (#format-label(node-value.at(i), t, format-number(node-value.at(i))))] } else { [#nodes.at(i)] }
+  let label-of(i) = if show-values { [#nodes.at(i) (#format-label(node-value.at(i), t, format-number(node-value.at(i)), digits: 1))] } else { [#nodes.at(i)] }
   let label-gap = 4pt
   let gutter-cap = width * 0.28
   let first-col = layers.first()

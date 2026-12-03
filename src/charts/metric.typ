@@ -1,8 +1,7 @@
 // metric.typ - Dashboard KPI tiles with big number, label, delta, and optional sparkline
 #import "../theme.typ": _resolve-ctx, _page-color
-#import "../util.typ": format-number, format-label, format-percent
-#import "../primitives/layout.typ": resolve-size
-#import "../primitives/polar-labels.typ": fit-text-size, legible
+#import "../util.typ": format-number, format-label, format-percent, legible
+#import "../primitives/layout.typ": resolve-size, fit-text-size
 #import "../primitives/status.typ": status-colors
 #import "sparkline.typ": sparkline
 
@@ -13,7 +12,7 @@
   } else if format != none {
     format-number(value, mode: format)
   } else {
-    format-label(value, t, format-number(value))
+    format-label(value, t, format-number(value), digits: 1)
   }
   if suffix != none { shown + suffix } else { shown }
 }

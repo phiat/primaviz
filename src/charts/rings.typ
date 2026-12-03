@@ -1,10 +1,11 @@
 // rings.typ - Donut progress / fitness rings chart (Apple Watch style)
 #import "../theme.typ": _resolve-ctx, get-color, _page-color
-#import "../util.typ": nonzero, format-percent, format-label
+#import "../util.typ": nonzero, format-percent, format-label, own-digits
 #import "../validate.typ": validate-ring-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size
 #import "../primitives/polar.typ": place-arc-band, polar-pt
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/radial.typ": split-width
 
 /// Concentric ring progress chart (fitness rings).
@@ -45,7 +46,7 @@
   // Label column: swatch, name, and value / max under it
   let sw = t.legend-swatch-size
   let name-text(e) = text(size: t.legend-size, weight: "bold", fill: t.text-color)[#e.name]
-  let value-text(e) = text(size: t.value-label-size, fill: t.text-color-light)[#format-label(e.value, t, e.value) / #format-label(e.max, t, e.max) (#pct(e))]
+  let value-text(e) = text(size: t.value-label-size, fill: t.text-color-light)[#format-label(e.value, t, e.value, digits: own-digits(e.value)) / #format-label(e.max, t, e.max, digits: own-digits(e.max)) (#pct(e))]
   let col-w = if show-labels {
     sw + 6pt + 2pt + calc.max(..entries.map(e => calc.max(measure(name-text(e)).width, if show-values { measure(value-text(e)).width } else { 0pt })))
   } else { 0pt }
@@ -84,8 +85,7 @@
         if progress > 1 {
           // Second lap: the head rides over the first, so it needs an edge
           let (hx, hy) = polar-pt(cx, cy, r, -90 + calc.min(progress - 1, 1) * 360)
-          place(left + top, dx: hx - ring-width / 2, dy: hy - ring-width / 2,
-            circle(radius: ring-width / 2, fill: colors.at(i), stroke: 1pt + bg))
+          place-dot(hx, hy, ring-width / 2, fill: colors.at(i), stroke: 1pt + bg)
         }
       }
       #if show-labels {

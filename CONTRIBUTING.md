@@ -35,7 +35,7 @@ primaviz/
   src/
     lib.typ                  # Public entrypoint — re-exports everything
     theme.typ                # Theme system and preset themes
-    util.typ                 # Shared utilities (colour ramps, WCAG contrast-text, number formatting, nice ticks)
+    util.typ                 # Shared utilities (colour ramps, WCAG contrast-text and legible, number formatting, nice ticks)
     validate.typ             # Input validation helpers
     charts/                  # One module per chart family
       bar.typ                # bar, horizontal, grouped, stacked, grouped-stacked
@@ -80,14 +80,14 @@ primaviz/
       row-chart.typ          # scaffold of horizontal-bar-chart / horizontal-lollipop-chart
       matrix.typ             # row/column-labelled grids (heatmap family)
       container.typ          # chart container: measures its own title, subtitle and legend
-      legend.typ             # horizontal / vertical / gradient / size legends (pin their own type size)
+      legend.typ             # horizontal / vertical / gradient / size legends, series-legend (pin their own type size)
       title.typ              # title rendering
-      fonts.typ              # text measuring, size fitting, label stride, spread-labels (the one 1-D label spreader)
+      fonts.typ              # text measuring, size fitting (fit-font-size, fit-text-size), label stride, spread-labels (the one 1-D label spreader)
       sizing.typ             # resolve-size (rows: true grows with the row count), page-grid
       layout.typ             # re-export hub for sizing.typ + fonts.typ
-      paths.typ              # polylines with round joins
+      paths.typ              # polylines with round joins, place-dot, marker-inset
       polar.typ              # wedges, arc bands, polar points
-      polar-labels.typ       # label ink and contrast, wedge-label fitting, outside labels with leaders
+      polar-labels.typ       # wedge-label fitting, outside labels with leaders
       radial.typ             # side legend (multi-column), width split for the radial charts
       status.typ             # semantic colours of the dashboard pieces
   examples/

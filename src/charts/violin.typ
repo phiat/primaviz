@@ -5,6 +5,7 @@
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis
 #import "../primitives/layout.typ": resolve-size
+#import "../primitives/paths.typ": place-dot
 
 /// Renders a violin plot showing the full density shape of distributions.
 ///
@@ -124,8 +125,7 @@
           let (y-q1, y-med, y-q3) = (py(q.q1), py(q.median), py(q.q3))
           place(left + top, dx: cx - bar-w / 2, dy: y-q3,
             rect(width: bar-w, height: y-q1 - y-q3, fill: t.text-color, stroke: none))
-          place(left + top, dx: cx - bar-w * 1.1, dy: y-med - bar-w * 1.1,
-            circle(radius: bar-w * 1.1, fill: _page-color(t), stroke: none))
+          place-dot(cx, y-med, bar-w * 1.1, fill: _page-color(t))
         }
       }
     },

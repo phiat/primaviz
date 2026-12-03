@@ -93,15 +93,15 @@
     p => {
       let (px, py) = (p.px, p.py)
       let bw = p.X.pitch * bar-width
-      let strs = values.map(v => value-text(v, t))
-      let vsize = fit-label-size(strs, p.X.pitch, t.value-label-size)
+      let strs = if show-values { values.map(v => value-text(v, t)) }
+      let vsize = if show-values { fit-label-size(strs, p.X.pitch, t.value-label-size) }
       for i in range(n) {
         let (top-y, bottom-y) = (py(calc.max(starts.at(i), ends.at(i))), py(calc.min(starts.at(i), ends.at(i))))
         let fill-color = if is-total(i) { tot-color } else if values.at(i) >= 0 { pos-color } else { neg-color }
         place(left + top, dx: px(i) - bw / 2, dy: top-y,
           rect(width: bw, height: bottom-y - top-y, fill: fill-color, stroke: none))
 
-        if show-values and vsize != none {
+        if vsize != none {
           place(left + top, dx: px(i) - p.X.pitch / 2, dy: top-y - t.label-offset,
             pin(width: p.X.pitch, align: center + bottom, text(size: vsize, fill: t.text-color)[#strs.at(i)]))
         }

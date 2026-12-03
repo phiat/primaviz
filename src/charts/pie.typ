@@ -1,11 +1,12 @@
 // pie.typ - Pie and donut charts
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": normalize-data, nonzero, format-percent
+#import "../util.typ": normalize-data, nonzero, format-percent, contrast-text
 #import "../primitives/layout.typ": resolve-size
 #import "../validate.typ": validate-simple-data
-#import "../primitives/container.typ": chart-container, container-inset
+#import "../primitives/container.typ": chart-container, container-inset, legend-gap
 #import "../primitives/polar.typ": place-wedge, separator-stroke
-#import "../primitives/polar-labels.typ": label-ink, fit-wedge-label, place-centred, place-outside-labels, polar-label-extent
+#import "../primitives/paths.typ": place-dot
+#import "../primitives/polar-labels.typ": fit-wedge-label, place-centred, place-outside-labels, polar-label-extent
 #import "../primitives/radial.typ": legend-left, legend-room, side-legend, split-width
 
 /// Renders a pie or donut chart from label-value data.
@@ -71,12 +72,12 @@
   let legend-on = show-legend and t.legend-position != "none"
   // (dozens of entries flow into columns instead of one column taller than the pie)
   let lg = side-legend(legend-entries, t, enabled: legend-on, max-height: size * 1.3, max-total: legend-room(size, avail.width, t))
-  let legend-side = if lg.legend != none { 10pt + lg.width } else { 0pt }
+  let legend-side = if lg.legend != none { legend-gap + lg.width } else { 0pt }
   let (size, side) = split-width(size, legend-side, avail.width, t)
   let lg-widths = (:)
   if side != legend-side {
-    lg-widths = (min-width: side - 10pt, max-width: side - 10pt)
-    lg = side-legend(legend-entries, t, enabled: legend-on, ..lg-widths, max-height: size * 1.3, max-total: side - 10pt)
+    lg-widths = (min-width: side - legend-gap, max-width: side - legend-gap)
+    lg = side-legend(legend-entries, t, enabled: legend-on, ..lg-widths, max-height: size * 1.3, max-total: side - legend-gap)
   }
 
   // Percentage labels: inside the slice when they fit, outside when not
@@ -87,7 +88,7 @@
     let outside = ()
     if show-percentages {
       for s in slices.filter(s => s.span > 0) {
-        let ink = label-ink(get-color(t, s.i), t)
+        let ink = contrast-text(get-color(t, s.i), theme: t)
         let make(sz) = text(size: sz, weight: "bold", fill: ink, top-edge: "cap-height", bottom-edge: "baseline")[#label-text(s)]
         let r-in = pie-r * r-hole
         let fit = fit-wedge-label(make, s.mid, s.span / 2, r-in, pie-r, t.value-label-size, t.axis-label-size,
@@ -134,7 +135,7 @@
   let (box-w, box-h) = (size + 2 * pl.mx, size + pl.my-top + pl.my-bot)
   // A legend flowed into columns before the labels were known: fewer columns
   // if the chart and its labels left less room than that
-  if lg.cols > 1 and box-w + 10pt + lg.width > avail.width - 2 * t.at("container-inset", default: container-inset) {
+  if lg.cols > 1 and box-w + legend-gap + lg.width > avail.width - 2 * t.at("container-inset", default: container-inset) {
     lg = side-legend(legend-entries, t, enabled: legend-on, ..lg-widths, max-height: size * 1.3, max-total: legend-left(box-w, avail.width, t))
   }
   let (cx, cy) = (box-w / 2, pl.my-top + size / 2)
@@ -147,7 +148,7 @@
     #box(width: box-w, height: body-h)[
       // Wedges first, then every label on top
       #if values.all(v => v == 0) {
-        place(left + top, dx: cx - pie-r, dy: cy - pie-r, circle(radius: pie-r, stroke: t.grid-stroke))
+        place-dot(cx, cy, pie-r, stroke: t.grid-stroke)
       }
       #for s in slices {
         place-wedge(cx, cy, pie-r * r-hole, pie-r, s.start, s.start + s.span, get-color(t, s.i),

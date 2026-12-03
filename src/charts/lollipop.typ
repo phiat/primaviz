@@ -5,6 +5,7 @@
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, baseline-axis, category-axis, fit-label-size, value-text
 #import "../primitives/layout.typ": resolve-size, pin
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/row-chart.typ": row-chart
 
 /// Renders a vertical lollipop chart with a thin stem and circle dot per category.
@@ -48,7 +49,7 @@
   let (labels, values) = (norm.labels, norm.values)
   if values.len() == 0 { return }
   let (width, height) = resolve-size(width, height, size, n: values.len(), theme: t)
-  let strs = values.map(v => value-text(v, t))
+  let strs = if show-values { values.map(v => value-text(v, t)) }
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
@@ -57,13 +58,12 @@
     reserve: (top: if show-values { t.value-label-size + t.label-offset } else { 0pt }),
     p => {
       let (px, py) = (p.px, p.py)
-      let vsize = fit-label-size(strs, p.X.pitch, t.value-label-size)
+      let vsize = if show-values { fit-label-size(strs, p.X.pitch, t.value-label-size) }
       for (i, val) in values.enumerate() {
         let (cx, y-end, color) = (px(i), py(val), get-color(t, i))
         place(left + top, line(start: (cx, py(0)), end: (cx, y-end), stroke: color + stem-width))
-        place(left + top, dx: cx - dot-size / 2, dy: y-end - dot-size / 2,
-          circle(radius: dot-size / 2, fill: color, stroke: none))
-        if show-values and vsize != none {
+        place-dot(cx, y-end, dot-size / 2, fill: color)
+        if vsize != none {
           let above = val >= 0
           place(left + top, dx: cx - p.X.pitch / 2, dy: y-end + (if above { -1 } else { 1 }) * (dot-size / 2 + t.label-offset),
             pin(width: p.X.pitch, align: center + if above { bottom } else { top },
@@ -120,8 +120,7 @@
     show-values: show-values, reach: dot-size / 2,
     (i, y, x-from, x-to, color, row-h) => {
       place(left + top, line(start: (x-from, y), end: (x-to, y), stroke: color + stem-width))
-      place(left + top, dx: x-to - dot-size / 2, dy: y - dot-size / 2,
-        circle(radius: dot-size / 2, fill: color, stroke: none))
+      place-dot(x-to, y, dot-size / 2, fill: color)
     },
   )
   })

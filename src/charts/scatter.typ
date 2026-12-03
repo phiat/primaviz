@@ -5,7 +5,8 @@
 #import "../validate.typ": validate-scatter-data, validate-multi-scatter-data, validate-bubble-data, validate-multi-bubble-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis
-#import "../primitives/legend.typ": draw-legend-auto, draw-size-legend, legend-max-width
+#import "../primitives/paths.typ": place-dot
+#import "../primitives/legend.typ": draw-size-legend, series-legend
 
 // Both axes of an x-y chart. Small marks keep `inset` free at the ends of each
 // axis, so a mark centred on an extreme value stays inside the plot. With `radii`
@@ -70,9 +71,9 @@
 // Size legend below a bubble chart: three reference circles.
 #let _bubble-size-legend(size-label, size-max, max-radius, t) = if size-label != none {
   let ref-sizes = (
-    (size-max, format-label(size-max, t, str(calc.round(size-max)))),
-    (calc.round(size-max * 0.5), format-label(calc.round(size-max * 0.5), t, str(calc.round(size-max * 0.5)))),
-    (calc.round(size-max * 0.15), format-label(calc.round(size-max * 0.15), t, str(calc.round(size-max * 0.15)))),
+    (size-max, format-label(size-max, t, str(calc.round(size-max)), digits: 0)),
+    (calc.round(size-max * 0.5), format-label(calc.round(size-max * 0.5), t, str(calc.round(size-max * 0.5)), digits: 0)),
+    (calc.round(size-max * 0.15), format-label(calc.round(size-max * 0.15), t, str(calc.round(size-max * 0.15)), digits: 0)),
   )
   draw-size-legend(ref-sizes, max-radius, size-max, t, title: size-label)
 }
@@ -125,8 +126,7 @@
     show-ticks: show-ticks, show-minor-grid: show-minor-grid,
     p => {
       for pt in points {
-        place(left + top, dx: (p.px)(pt.at(0)) - point-size / 2, dy: (p.py)(pt.at(1)) - point-size / 2,
-          circle(radius: point-size / 2, fill: point-color, stroke: t.marker-stroke))
+        place-dot((p.px)(pt.at(0)), (p.py)(pt.at(1)), point-size / 2, fill: point-color, stroke: t.marker-stroke)
       }
     },
   )
@@ -173,12 +173,11 @@
 
   cartesian-frame(width, height, t, x: axes.x, y: axes.y,
     title: title, subtitle: subtitle, annotations: annotations, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, swatch-type: "circle", fit-width: true, max-width: legend-max-width(width, t)),
+    legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend, swatch-type: "circle"),
     p => {
       for (si, s) in series.enumerate() {
         for pt in s.points {
-          place(left + top, dx: (p.px)(pt.at(0)) - point-size / 2, dy: (p.py)(pt.at(1)) - point-size / 2,
-            circle(radius: point-size / 2, fill: get-color(t, si), stroke: t.marker-stroke))
+          place-dot((p.px)(pt.at(0)), (p.py)(pt.at(1)), point-size / 2, fill: get-color(t, si), stroke: t.marker-stroke)
         }
       }
     },
@@ -250,8 +249,7 @@
       ))
 
       for b in computed {
-        place(left + top, dx: b.px - b.radius, dy: b.py - b.radius,
-          circle(radius: b.radius, fill: bubble-color.transparentize(40%), stroke: bubble-color + 1.5pt))
+        place-dot(b.px, b.py, b.radius, fill: bubble-color.transparentize(40%), stroke: bubble-color + 1.5pt)
       }
 
       // Labels: inside the bubble when they fit, otherwise beside it (with a leader
@@ -357,18 +355,17 @@
   let r = _bubble-radii(max-radius, min-radius, width, height, t)
   let axes = _xy-axes(points, 0pt, x-label, y-label,
     radii: sizes.map(s => _bubble-radius(s, size-min, size-range, r) + 1pt))
-  let series-legend = draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, swatch-type: "circle", fit-width: true, max-width: legend-max-width(width, t))
+  let series-key = series-legend(series.map(s => s.name), t, width, show-legend: show-legend, swatch-type: "circle")
 
   cartesian-frame(width, height, t, x: axes.x, y: axes.y,
     title: title, subtitle: subtitle, annotations: annotations,
-    legend: { series-legend; _bubble-size-legend(size-label, size-max, max-radius, t) },
+    legend: { series-key; _bubble-size-legend(size-label, size-max, max-radius, t) },
     p => {
       for (si, s) in series.enumerate() {
         let color = get-color(t, si)
         for pt in s.points {
           let rad = _bubble-radius(pt.at(2), size-min, size-range, r)
-          place(left + top, dx: (p.px)(pt.at(0)) - rad, dy: (p.py)(pt.at(1)) - rad,
-            circle(radius: rad, fill: color.transparentize(40%), stroke: color + 1.5pt))
+          place-dot((p.px)(pt.at(0)), (p.py)(pt.at(1)), rad, fill: color.transparentize(40%), stroke: color + 1.5pt)
         }
       }
     },

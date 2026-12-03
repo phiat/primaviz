@@ -1,6 +1,7 @@
 // annotations.typ - Overlay annotations for cartesian charts
 
 #import "fonts.typ": spread-labels, boxes-overlap
+#import "paths.typ": place-dot
 
 // A full line of text of `size` (ascender to descender).
 #let _line-h(size) = measure(text(size: size, top-edge: "ascender", bottom-edge: "descender")[Ag]).height
@@ -226,9 +227,7 @@
       }
       place(left + top, dx: b.x, dy: b.y + dy, lbl)
       // Small dot at the point
-      place(left + top, dx: px - 2pt, dy: py - 2pt,
-        circle(radius: 2pt, fill: ann-color)
-      )
+      place-dot(px, py, 2pt, fill: ann-color)
     } else if ann-type == "content" {
       // Place arbitrary Typst content at data coordinates (x, y).
       // Anchor defaults to center; supported: top-left, top, top-right,
@@ -242,9 +241,7 @@
       let radius = ann.at("radius", default: 3pt)
       let fill-color = ann.at("fill", default: ann-color)
       let stroke-val = ann.at("stroke", default: none)
-      place(left + top, dx: px - radius, dy: py - radius,
-        circle(radius: radius, fill: fill-color, stroke: stroke-val)
-      )
+      place-dot(px, py, radius, fill: fill-color, stroke: stroke-val)
       if ann-label != none {
         let lbl = small-label(ann)
         let w = measure(lbl).width

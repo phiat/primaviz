@@ -1,11 +1,12 @@
 // radar.typ - Radar/spider charts
 #import "../theme.typ": _resolve-ctx, get-color, _page-color
-#import "../util.typ": nonzero, format-label
+#import "../util.typ": nonzero, format-label, own-digits, legible
 #import "../validate.typ": validate-series-data
-#import "../primitives/container.typ": chart-container
+#import "../primitives/container.typ": chart-container, legend-gap
 #import "../primitives/layout.typ": resolve-size
 #import "../primitives/polar.typ": polar-pt
-#import "../primitives/polar-labels.typ": legible, polar-fit-radius, polar-label-extent, place-outside-labels, wrap-label
+#import "../primitives/paths.typ": place-dot
+#import "../primitives/polar-labels.typ": polar-fit-radius, polar-label-extent, place-outside-labels, wrap-label
 #import "../primitives/radial.typ": side-legend, split-width
 
 /// Renders a radar (spider) chart for comparing series across multiple axes.
@@ -49,11 +50,13 @@
   let all-values = series.map(s => s.values).flatten()
   let max-val = nonzero(if axis-max-value == none { calc.max(..all-values) } else { axis-max-value })
   let bg = _page-color(t)
+  // Decimals of the scale labels and axis values: the fewest that tell the scale steps apart
+  let digits = if max-val >= 20 { 0 } else if max-val >= 2 { 1 } else { 2 }
 
   // Legend column (several series only); the chart shrinks first if narrow
   let lg = side-legend(series.map(s => s.name), t,
     enabled: show-legend and t.legend-position != "none" and series.len() > 1, max-width: 120pt)
-  let legend-side = if lg.legend != none { 10pt + lg.width + extra-legend-separation } else { 0pt }
+  let legend-side = if lg.legend != none { legend-gap + lg.width + extra-legend-separation } else { 0pt }
   let (size, _) = split-width(size, legend-side, avail.width, t)
   let (cx, cy) = (size / 2, size / 2)
 
@@ -65,7 +68,7 @@
     let name = wrap-label(name, calc.max(60pt, size * 0.3), angle-of(i))
     let body = if single and show-value-labels {
       let v = text(size: label-size, weight: "bold", fill: legible(get-color(t, 0), bg),
-        top-edge: "cap-height", bottom-edge: "descender")[#format-label(series.at(0).values.at(i), t, series.at(0).values.at(i))]
+        top-edge: "cap-height", bottom-edge: "descender")[#format-label(series.at(0).values.at(i), t, series.at(0).values.at(i), digits: own-digits(series.at(0).values.at(i)))]
       stack(dir: ttb, spacing: 2pt, name, v)
     } else { name }
     (angle: angle-of(i), body: body)
@@ -94,7 +97,7 @@
   // Scale labels: fractions of the maximum, in the fewest digits that tell them apart
   let scale-label(level) = {
     let v = max-val * level / 4
-    format-label(v, t, str(calc.round(v, digits: if max-val >= 20 { 0 } else if max-val >= 2 { 1 } else { 2 })))
+    format-label(v, t, str(calc.round(v, digits: digits)), digits: digits)
   }
 
   align(center, chart-container(size, box-h, title, lg.theme,
@@ -118,8 +121,7 @@
         place(left + top, polygon(fill: color.transparentize(100% - fill-opacity),
           stroke: color + calc.max(0.4pt, size / 250), ..pts))
         for pt in pts {
-          place(left + top, dx: pt.at(0) - dot-r, dy: pt.at(1) - dot-r,
-            circle(radius: dot-r, fill: color, stroke: t.marker-stroke))
+          place-dot(pt.at(0), pt.at(1), dot-r, fill: color, stroke: t.marker-stroke)
         }
       }
 

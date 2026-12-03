@@ -4,12 +4,9 @@
 #import "../validate.typ": validate-simple-data, validate-series-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis
-#import "../primitives/legend.typ": draw-legend-auto, legend-max-width
+#import "../primitives/legend.typ": series-legend
 #import "../primitives/layout.typ": resolve-size
-#import "../primitives/paths.typ": draw-polyline
-
-// Room the first and last point need at the ends of the x axis.
-#let _point-inset(show-points, size, line-width) = (if show-points { size } else { line-width }) / 2 + 1pt
+#import "../primitives/paths.typ": draw-polyline, place-dot, marker-inset
 
 /// Renders a single-series area chart with a filled region below the line.
 ///
@@ -60,7 +57,7 @@
   let color = get-color(t, 0)
 
   cartesian-frame(width, height, t,
-    x: category-axis(labels, title: x-label, mode: "points", inset: _point-inset(show-points, point-size, line-width)),
+    x: category-axis(labels, title: x-label, mode: "points", inset: marker-inset(show-points, point-size, line-width)),
     y: value-axis(calc.min(0, ..values), calc.max(0, ..values), title: y-label),
     baseline: (y: 0), annotations: annotations,
     title: title, subtitle: subtitle, show-ticks: show-ticks, show-minor-grid: show-minor-grid,
@@ -77,8 +74,7 @@
       if show-line { draw-polyline(points, line-width + color) }
       if show-points {
         for pt in points {
-          place(left + top, dx: pt.at(0) - point-size / 2, dy: pt.at(1) - point-size / 2,
-            circle(radius: point-size / 2, fill: color, stroke: t.marker-stroke))
+          place-dot(pt.at(0), pt.at(1), point-size / 2, fill: color, stroke: t.marker-stroke)
         }
       }
     },
@@ -139,11 +135,11 @@
   let all-totals = cumulative.flatten()
 
   cartesian-frame(width, height, t,
-    x: category-axis(labels, title: x-label, mode: "points", inset: _point-inset(false, 0pt, line-width)),
+    x: category-axis(labels, title: x-label, mode: "points", inset: marker-inset(false, 0pt, line-width)),
     y: value-axis(calc.min(0, ..all-totals), calc.max(0, ..all-totals), title: y-label),
     baseline: (y: 0), annotations: annotations,
     title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
-    legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
+    legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend),
     p => {
       let (px, py) = (p.px, p.py)
       // Top series first, so the bottom series is drawn over its neighbour's edge

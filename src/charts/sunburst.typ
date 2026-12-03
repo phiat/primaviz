@@ -3,7 +3,8 @@
 #import "../validate.typ": validate-sunburst-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/polar.typ": place-wedge, separator-stroke
-#import "../primitives/polar-labels.typ": fit-wedge-label, label-ink, place-centred, place-outside-labels, polar-label-extent
+#import "../util.typ": contrast-text
+#import "../primitives/polar-labels.typ": fit-wedge-label, place-centred, place-outside-labels, polar-label-extent
 #import "../primitives/layout.typ": resolve-size
 
 /// Computes the depth of a hierarchical node tree.
@@ -195,7 +196,7 @@
     if show-labels {
       for seg in visible {
         let weight = if seg.depth == 1 { "bold" } else { "regular" }
-        let ink = label-ink(seg.color, t)
+        let ink = contrast-text(seg.color, theme: t)
         let make(sz) = text(size: sz, weight: weight, fill: ink, top-edge: "cap-height", bottom-edge: "descender")[#seg.name]
         let fit = fit-wedge-label(make, seg.mid, seg.span / 2, seg.r-inner, seg.r-outer, t.value-label-size, t.axis-label-size, rotate: true)
         // A sunburst has no legend to carry a name that does not fit, and
