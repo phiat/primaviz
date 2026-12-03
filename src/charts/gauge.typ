@@ -1,6 +1,6 @@
 // gauge.typ - Gauge/dial and progress indicators
 #import "../theme.typ": _resolve-ctx, get-color, _shade
-#import "../util.typ": nonzero, clamp, normalize-data, format-percent, format-label, contrast-text
+#import "../util.typ": nonzero, clamp, normalize-data, format-percent, format-label, own-digits, contrast-text
 #import "../validate.typ": validate-number, validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/title.typ": draw-title
@@ -69,8 +69,8 @@
 
   // Text under the hub: value, caption; scale ends sit under the band
   let cap-r = calc.max(2pt, size * 0.04)
-  let value-text(sz) = text(size: sz, weight: "bold", fill: t.text-color, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(value, t, calc.round(value, digits: 1))]
-  let scale-text(v) = text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v)]
+  let value-text(sz) = text(size: sz, weight: "bold", fill: t.text-color, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(value, t, calc.round(value, digits: 1), digits: 1)]
+  let scale-text(v) = text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v, digits: own-digits(v))]
   let scale-w = calc.max(measure(scale-text(min-val)).width, measure(scale-text(max-val)).width)
   // The value must stay clear of the scale ends either side of it
   let value-size = fit-text-size(value-text, calc.max(r * 0.5, 2 * (r * 0.8 - scale-w / 2 - 3pt)),

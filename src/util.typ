@@ -297,16 +297,31 @@
   else { format-number(val, digits: digits, mode: "percent") }
 }
 
-/// Formats a number that a chart prints as a label. When the theme's `number-format`
-/// is a function, it formats the number with `digits: auto`; otherwise `plain` is
-/// returned, the text the chart builds itself.
+/// Formats a number that a chart prints as a label. The theme's `number-format` decides:
+/// a function formats the number with `digits: auto`; `"si"`, `"comma"`, `"plain"` and
+/// `"percent"` give `format-number` with the mode and `digits`; `"auto"` returns `plain`,
+/// the text the chart builds itself.
 ///
 /// - val (int, float): The number
 /// - t (dictionary): Resolved theme
 /// - plain (int, float, str, content): The chart's own text for the number
+/// - digits (int): Decimal places the chart rounds this number to, used by the string modes
 /// -> int, float, str, content
-#let format-label(val, t, plain) = {
-  if type(t.number-format) == function { (t.number-format)(val, digits: auto) } else { plain }
+#let format-label(val, t, plain, digits: 1) = {
+  let mode = t.number-format
+  if type(mode) == function { mode(val, digits: auto) }
+  else if mode == "auto" { plain }
+  else { format-number(val, digits: digits, mode: mode) }
+}
+
+/// The number of decimals a number is written with, at most 3: 12 has none and 7.25 has two.
+/// Labels that print a number as it is use it as `digits` for the string modes of `number-format`.
+///
+/// - v (int, float): The number
+/// -> int
+#let own-digits(v) = {
+  let parts = str(v).split(".")
+  if parts.len() > 1 { calc.min(parts.at(1).len(), 3) } else { 0 }
 }
 
 /// Sorts a simple data dictionary by values.

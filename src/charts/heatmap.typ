@@ -48,7 +48,7 @@
   let key-y = lay.gy + (grid-h - key-h) / 2
 
   let value-size = if show-values {
-    cell-label-size(values.flatten().map(v => format-label(v, t, str(calc.round(v, digits: digits)))), cell, cell, t)
+    cell-label-size(values.flatten().map(v => format-label(v, t, str(calc.round(v, digits: digits)), digits: digits)), cell, cell, t)
   } else { none }
 
   chart-container(body-w, body-h, title, t, subtitle: subtitle, radius: radius)[
@@ -69,7 +69,7 @@
           for (j, v) in row.enumerate() {
             place(left + top, dx: lay.gx + j * cell, dy: lay.gy + i * cell,
               box(width: cell, height: cell, align(center + horizon,
-                text(size: value-size, fill: contrast-text(fills.at(i).at(j), theme: t))[#format-label(v, t, calc.round(v, digits: digits))])))
+                text(size: value-size, fill: contrast-text(fills.at(i).at(j), theme: t))[#format-label(v, t, calc.round(v, digits: digits), digits: digits)])))
           }
         }
       }

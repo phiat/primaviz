@@ -18,7 +18,7 @@
 
 #import "../util.typ": nice-ticks, format-number
 #import "fonts.typ": text-width, max-text-width, fit-font-size, label-stride, thin-indices, fit-pitch, pin, place-centered
-#import "axes.typ": draw-axis-titles, measure-x-tick-height
+#import "axes.typ": draw-axis-titles, measure-x-tick-height, tick-labels
 
 // ---------------------------------------------------------------------------
 // Value formatting and label reservation
@@ -252,9 +252,15 @@
 // ---------------------------------------------------------------------------
 
 /// Height an x axis occupies below its baseline: tick labels, and the title
-/// when there is one. Uses the same offsets as the cartesian charts (labels at
-/// `label-offset`, title at `axis-label-gap + tick-h + axis-title-gap`), so
-/// charts reserving this and drawing with `draw-x-axis` line up with them.
+/// when there is one. The tick labels start `label-offset` below the baseline,
+/// or `max(label-offset, tick-length + 2pt)` when tick marks are drawn. The
+/// title starts `axis-label-gap + tick-h + axis-title-gap` below the baseline,
+/// where `tick-h` is the height of a tick label. `draw-x-axis` places the tick
+/// labels and the title at these offsets. `cartesian-frame` has its own offsets.
+/// Its tick labels start `g` below the baseline, with
+/// `g = label-offset + 0.6 * tick-length` when tick marks are drawn and
+/// `g = label-offset` otherwise. Its title starts
+/// `g + tick-h + 0.3 * axis-label-size + axis-title-gap` below the baseline.
 ///
 /// - theme (dictionary): Resolved theme
 /// - title (none, content): Axis title
@@ -271,7 +277,9 @@
 
 /// Tick specifications for a linear x axis spanning `lo` to `hi` over
 /// `x0` to `x1`: the nice ticks that fall inside the range, with formatted
-/// labels. Feed the result to `draw-x-axis`.
+/// labels. The labels come from `tick-labels`, the function the cartesian
+/// charts use. With `number-format: "auto"`, every label is in SI (5k, 10k)
+/// once any tick shown is 10000 or more. Feed the result to `draw-x-axis`.
 ///
 /// - nt (dictionary): Result of `nice-ticks` for the axis
 /// - lo (int, float): Value at `x0`
@@ -281,16 +289,13 @@
 /// - theme (dictionary): Resolved theme
 /// -> array of dictionaries with `x`, `label` and `value`
 #let linear-x-ticks(nt, lo, hi, x0, x1, theme) = {
-  let td = theme.at("tick-digits", default: auto)
-  let digits = if td != auto { td } else { nt.digits }
   let span = if hi == lo { 1 } else { hi - lo }
-  nt.ticks
-    .filter(v => v >= lo - 1e-9 * span and v <= hi + 1e-9 * span)
-    .map(v => (
-      x: x0 + (v - lo) / span * (x1 - x0),
-      label: format-number(v, digits: digits, mode: theme.number-format, step: nt.step),
-      value: v,
-    ))
+  let shown = nt.ticks.filter(v => v >= lo - 1e-9 * span and v <= hi + 1e-9 * span)
+  tick-labels((..nt, ticks: shown), theme).zip(shown).map(((label, v)) => (
+    x: x0 + (v - lo) / span * (x1 - x0),
+    label: label,
+    value: v,
+  ))
 }
 
 /// Widest tick label, measured: charts reserve half of it beside the axis ends.
@@ -317,7 +322,7 @@
 ///   grid lines are drawn from here down to the baseline
 /// - axis-line (bool): Draw the baseline
 /// - marks (bool): Draw small tick marks under the baseline
-/// - title (none, content): Axis title, drawn at the cartesian charts' offset
+/// - title (none, content): Axis title, drawn below the tick labels by `draw-axis-titles`
 /// - min-gap (length): Clear space wanted between neighbouring labels
 /// -> content
 #let draw-x-axis(

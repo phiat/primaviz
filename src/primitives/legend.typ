@@ -1,7 +1,7 @@
 // legend.typ - Legend rendering primitives
 
 #import "../theme.typ": get-color
-#import "../util.typ": heat-color
+#import "../util.typ": heat-color, format-label
 #import "fonts.typ": pin
 #import "axes.typ": _clip-label, value-text
 
@@ -152,8 +152,8 @@
 // bar and its margin shrinks (to 5pt at most), and when even that does not fit the
 // legend is as wide as its widest label.
 #let _gradient-parts(min-val, max-val, theme, bar-width) = {
-  let label(v) = if (type(v) == int or type(v) == float) and (calc.abs(v) >= 10000 or type(theme.number-format) == function) { value-text(v, theme) }
-    else if type(v) == int or type(v) == float { calc.round(v, digits: 1) } else { v }
+  let plain(v) = if calc.abs(v) >= 10000 { value-text(v, theme) } else { calc.round(v, digits: 1) }
+  let label(v) = if type(v) == int or type(v) == float { format-label(v, theme, plain(v), digits: 1) } else { v }
   let (hi, lo) = (label(max-val), label(min-val))
   let widest(sz) = calc.max(measure(text(size: sz)[#hi]).width, measure(text(size: sz)[#lo]).width)
   let room = bar-width + 8pt
