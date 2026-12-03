@@ -1,6 +1,6 @@
 // stress-radial.typ - Robustness matrix for the radial charts
 //
-// Not part of test-all: a visual stress sheet. Compile it and look at the pages:
+// A visual stress sheet that test-all includes. Compile it alone and look at the pages:
 //   typst compile --root . tests/stress-radial.typ
 // Every cell is a case that has gone wrong in some radial chart: long labels,
 // many or tiny slices, zeros, one slice, every theme, a larger document font.

@@ -1,7 +1,7 @@
 // stress-spread.typ - The one label spreader, drawn
 //
-// Not part of test-all: a visual stress sheet (test-spread.typ asserts the same
-// contracts). Compile it and look at the pages:
+// A visual stress sheet that test-all includes (test-spread.typ asserts the same
+// contracts). Compile it alone and look at the pages:
 //   typst compile --root . tests/stress-spread.typ
 // Every cell is a crowd of labels that all want (nearly) the same place. Nothing
 // may overlap; a label that finds no room is left out, never drawn on another.

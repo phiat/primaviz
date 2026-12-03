@@ -36,6 +36,31 @@ watch-demo name:
 test:
     typst compile --root . tests/test-all.typ
 
+# Compile each case of tests/errors.typ; every case has to fail with its expected message
+test-errors:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+    # `typst query` prints a JSON array of "key|fragment" strings; the fragments hold no quotes
+    typst query --root . --input case=list tests/errors.typ "<case>" --field value >"$work/list" 2>"$work/list.log" \
+        || { cat "$work/list.log"; exit 1; }
+    n=0; failed=0
+    while IFS='|' read -r key fragment; do
+        [ -n "$key" ] || continue
+        n=$((n + 1))
+        if typst compile --root . --input "case=$key" tests/errors.typ "$work/out.pdf" 2>"$work/err.log"; then
+            echo "FAIL $key: the compile succeeded"
+            failed=$((failed + 1))
+        elif ! grep -qF -- "$fragment" "$work/err.log"; then
+            echo "FAIL $key: the error does not contain: $fragment"
+            head -n 3 "$work/err.log"
+            failed=$((failed + 1))
+        fi
+    done < <(grep -o '"[^"]*"' "$work/list" | tr -d '"')
+    if [ "$n" -eq 0 ]; then echo "ERROR: no cases found in tests/errors.typ"; exit 1; fi
+    if [ "$failed" -ne 0 ]; then echo "$failed of $n error cases failed"; exit 1; fi
+    echo "All $n error cases fail with their expected message"
+
 # Regenerate all screenshots from demos and showcase
 screenshots:
     #!/usr/bin/env bash
@@ -53,9 +78,9 @@ screenshots:
 check-docs:
     python3 scripts/check-docs.py
 
-# Compile demo + demos + showcase + tests (full CI check)
-check: demo demos showcase test
-    @echo "All compilations passed"
+# Compile demo + demos + showcase + tests, run the error cases and check the doc comments (what CI runs)
+check: demo demos showcase test test-errors check-docs
+    @echo "All checks passed"
 
 # Full build: compile everything, regenerate screenshots
 build: check screenshots
@@ -140,12 +165,11 @@ render-update:
     cp /tmp/primaviz-render.sha256 tests/render-baseline.sha256
     typst --version > tests/render-baseline.version
 
-# Clean generated artifacts and stale temp screenshots
+# Remove the PDFs that demo, demos, showcase, test and the watch recipes write
 clean:
     rm -f examples/*.pdf examples/demos/*.pdf tests/*.pdf
-    rm -f screenshots/showcase-*.png screenshots/demo-*-check*.png
 
-# Clean screenshots too (for full regeneration)
+# Remove the PDFs and the screenshots (for full regeneration)
 clean-all: clean
     rm -f screenshots/demo/*.png screenshots/showcase/*.png
 

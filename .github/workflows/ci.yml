@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # The compiler version declared in typst.toml.
+  floor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: 0.13.0
+      - uses: extractions/setup-just@v2
+      - name: Check the installed Typst version
+        run: |
+          typst --version
+          test "$(typst --version | cut -d' ' -f2)" = "0.13.0"
+      - name: Compile demos, showcase and tests, run the error cases
+        run: just check
+
+  # The version that made tests/render-baseline.sha256 (see tests/render-baseline.version).
+  current:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: 0.15.1
+      - uses: extractions/setup-just@v2
+      - name: Check the installed Typst version
+        run: |
+          typst --version
+          test "$(typst --version | cut -d' ' -f2)" = "0.15.1"
+      - name: Compile demos, showcase and tests, run the error cases
+        run: just check
+      - name: Compare every rendered page with the stored baseline
+        run: just render-check

@@ -7,24 +7,38 @@ Thanks for your interest in contributing! This document covers the local dev set
 Dev commands via [just](https://github.com/casey/just):
 
 ```bash
-just demos           # Compile all per-chart demos
-just demo            # Compile the comprehensive demo
-just showcase        # Compile the showcase
-just watch           # Live-reload during development
-just watch-demo bar  # Watch a specific demo (e.g., bar, pie, scatter)
-just test            # Run all compilation tests
-just check           # Full CI check (demo + demos + showcase + tests)
+just demos            # Compile all per-chart demos
+just demo             # Compile the comprehensive demo
+just showcase         # Compile the showcase
+just compile-demo bar # Compile one per-chart demo (e.g., bar, pie, scatter)
+just watch            # Live-reload during development
+just watch-demo bar   # Watch a specific demo (e.g., bar, pie, scatter)
+just watch-showcase   # Watch the showcase
+just test             # Run all compilation tests (tests/test-all.typ)
+just test-errors      # Compile every case in tests/errors.typ; each has to fail with its expected message
+just check-docs       # Check that the /// parameter lists of the public charts match their signatures and default values
+just check            # What CI runs: demo + demos + showcase + test + test-errors + check-docs
 just render-check     # Compare every demo, showcase and stress page with tests/render-baseline.sha256
 just render-update    # Store the current rendering as the new baseline (after an intended change)
-just screenshots     # Regenerate screenshots (screenshots/demo/ + screenshots/showcase/)
-just open            # Compile and open the demo PDF
-just dev             # Watch with live-reload and open PDF
-just clean           # Clean generated artifacts
-just release         # Full release prep (check + screenshots)
-just extract-theme   # Extract CSS tokens → JSON theme via Python (e.g., just extract-theme src/index.css)
+just render-hashes out # Render the same pages to SVG and write one sha256 per page to out.sha256
+just screenshots      # Regenerate screenshots (screenshots/demo/ + screenshots/showcase/)
+just diff-screenshots # Show how the screenshots differ from the last commit (git diff --stat)
+just build            # check + screenshots
+just push             # build, commit regenerated screenshots, then git push
+just open             # Compile and open the demo PDF
+just dev              # Watch with live-reload and open PDF
+just clean            # Remove the PDFs that the compile and watch recipes write
+just clean-all        # clean, and remove the PNGs in screenshots/demo/ and screenshots/showcase/
+just release          # build, then check that every screenshot README.md refers to exists
+just convert data.json simple --pretty  # Reshape a JSON file for a chart (scripts/convert-data.py)
+just extract-theme    # Extract CSS tokens → JSON theme via Python (e.g., just extract-theme src/index.css)
 just extract-theme-ts # Extract CSS tokens → JSON theme via Bun/TS (same options)
-just stats           # Show project stats
+just stats            # Show project stats
 ```
+
+CI (`.github/workflows/ci.yml`) runs `just check` on Typst 0.13.0, the compiler version in `typst.toml`, and on Typst 0.15.1. The 0.15.1 job also runs `just render-check`, because `tests/render-baseline.sha256` was made with 0.15.1.
+
+`tests/errors.typ` holds one case per input rule that stops a compile with an error message. Typst cannot catch an assertion, so `just test-errors` compiles each case in its own process with `--input case=<key>`. To add a case, add a `key: (closure, message fragment)` entry to the `cases` dictionary.
 
 Issue tracking with [beads](https://github.com/steveyegge/beads).
 
@@ -37,6 +51,7 @@ primaviz/
     theme.typ                # Theme system and preset themes
     util.typ                 # Shared utilities (colour ramps, WCAG contrast-text and legible, number formatting, nice ticks)
     validate.typ             # Input validation helpers
+    data.typ                 # load-simple, load-series, load-scatter, load-bubble, load-hierarchy: reshape parsed JSON into chart data
     charts/                  # One module per chart family
       bar.typ                # bar, horizontal, grouped, stacked, grouped-stacked
       line.typ               # line, multi-line
@@ -115,13 +130,24 @@ primaviz/
       demo-annotations.typ   # content, point, errorbar, rect overlays; native errors + outliers
     showcase.typ             # 8-page compact showcase (dark theme)
     demo.typ                 # Comprehensive demo with JSON data loading
-  data/                      # Sample JSON data files
+    demo-data.typ            # Loads the five JSON datasets in data/ for the demo, showcase and demos
+  data/                      # Sample JSON data files (sales, codebase, league, rpg, words)
+  tests/
+    test-all.typ             # Includes every test-*.typ and stress-*.typ file (just test)
+    test-*.typ               # One file per chart family or helper; each compiles on its own
+    stress-*.typ             # Visual stress sheets: cartesian, linear-grid, radial, spread
+    errors.typ               # Error-path cases, one compile per case (just test-errors)
+    data.typ                 # Shared test data
+    render-baseline.sha256   # sha256 of every rendered page (just render-check)
+    render-baseline.version  # Typst version that made render-baseline.sha256
   screenshots/
     demo/                    # Per-chart demo screenshots (demo-*.png)
     showcase/                # Showcase page screenshots (showcase-*.png)
   scripts/
     extract-theme.py         # CSS → primaviz theme extractor (uv script, zero-install, coloraide)
     extract-theme.ts         # CSS → primaviz theme extractor (bun script, culori)
+    convert-data.py          # JSON → simple, series, scatter, bubble or hierarchy data (just convert)
+  .github/workflows/ci.yml   # CI: just check on Typst 0.13.0 and 0.15.1, just render-check on 0.15.1
   justfile                   # Common dev commands
 ```
 
