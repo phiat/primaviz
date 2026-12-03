@@ -191,13 +191,13 @@ Each box can carry an optional `outliers:` array. Outlier values are drawn as sm
 ## Installation
 
 ```typst
-#import "@preview/primaviz:0.13.0": *
+#import "@preview/primaviz:0.14.0": *
 ```
 
 ## Usage
 
 ```typst
-#import "@preview/primaviz:0.13.0": *
+#import "@preview/primaviz:0.14.0": *
 
 // Load data from JSON
 #let data = json("mydata.json")
@@ -244,7 +244,7 @@ Every chart function accepts an optional `theme` parameter. Themes control color
 ### Using a preset theme
 
 ```typst
-#import "@preview/primaviz:0.13.0": *
+#import "@preview/primaviz:0.14.0": *
 
 #bar-chart(data, theme: themes.dark)
 ```
@@ -415,7 +415,7 @@ math, markup, or both:
 The default theme uses Tableau 10 colors. You can access colors from any theme via the `get-color` function:
 
 ```typst
-#import "@preview/primaviz:0.13.0": get-color, themes
+#import "@preview/primaviz:0.14.0": get-color, themes
 
 // Default palette
 #get-color(themes.default, 0)  // blue
