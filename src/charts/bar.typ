@@ -3,7 +3,7 @@
 #import "../util.typ": normalize-data, normalize-errors
 #import "../validate.typ": validate-simple-data, validate-series-data, validate-grouped-stacked-data
 #import "../primitives/frame.typ": cartesian-frame
-#import "../primitives/axes.typ": value-axis, category-axis, fit-label-size, value-text
+#import "../primitives/axes.typ": value-axis, baseline-axis, category-axis, fit-label-size, value-text
 #import "../primitives/legend.typ": draw-legend-auto, legend-max-width
 #import "../primitives/polar.typ": separator-stroke
 #import "../primitives/layout.typ": resolve-size, pin
@@ -23,13 +23,6 @@
 // A bar (or a group of bars) never grows past ten label heights: with one or
 // two categories the slots are huge, and a bar as wide as the plot says nothing.
 #let _slot-cap(t, w) = calc.min(w, 10 * t.axis-label-size)
-
-// The value axis of a bar chart: always includes the zero baseline.
-// `pad` is the room value labels past negative bar ends need below the axis start.
-#let _bar-axis(lo, hi, title, pad: 0pt) = {
-  let (lo, hi) = (calc.min(0, lo), calc.max(0, hi))
-  value-axis(lo, if lo == hi { 1 } else { hi }, title: title, pad: (lo: if lo < 0 { pad } else { 0pt }))
-}
 
 // Signed stacks: positives pile up from zero, negatives down from zero.
 // Returns, per stack, the (series index, from, to) segments and the extent.
@@ -146,7 +139,7 @@
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
-    y: _bar-axis(lo, hi, y-label, pad: if show-values { 1.2 * t.value-label-size + t.label-offset } else { 0pt }),
+    y: baseline-axis(lo, hi, y-label, pad: if show-values { 1.2 * t.value-label-size + t.label-offset } else { 0pt }),
     baseline: (y: 0), annotations: annotations,
     title: title, subtitle: subtitle, radius: radius,
     show-ticks: show-ticks, show-minor-grid: show-minor-grid,
@@ -222,7 +215,7 @@
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
-    y: _bar-axis(calc.min(..all-values), calc.max(..all-values), y-label),
+    y: baseline-axis(calc.min(..all-values), calc.max(..all-values), y-label),
     baseline: (y: 0), annotations: annotations,
     title: title, extra-legend-separation: extra-legend-separation,
     legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
@@ -275,7 +268,7 @@
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
-    y: _bar-axis(calc.min(..stacks.map(s => s.lo)), calc.max(..stacks.map(s => s.hi)), y-label),
+    y: baseline-axis(calc.min(..stacks.map(s => s.lo)), calc.max(..stacks.map(s => s.hi)), y-label),
     baseline: (y: 0), annotations: annotations,
     title: title, extra-legend-separation: extra-legend-separation,
     legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
@@ -346,7 +339,7 @@
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
-    y: _bar-axis(calc.min(..all.map(s => s.lo)), calc.max(..all.map(s => s.hi)), y-label),
+    y: baseline-axis(calc.min(..all.map(s => s.lo)), calc.max(..all.map(s => s.hi)), y-label),
     baseline: (y: 0), annotations: annotations,
     title: title, extra-legend-separation: extra-legend-separation,
     legend: draw-legend-auto(segment-names, t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),

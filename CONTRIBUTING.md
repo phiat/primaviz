@@ -14,6 +14,8 @@ just watch           # Live-reload during development
 just watch-demo bar  # Watch a specific demo (e.g., bar, pie, scatter)
 just test            # Run all compilation tests
 just check           # Full CI check (demo + demos + showcase + tests)
+just render-check     # Compare every demo, showcase and stress page with tests/render-baseline.sha256
+just render-update    # Store the current rendering as the new baseline (after an intended change)
 just screenshots     # Regenerate screenshots (screenshots/demo/ + screenshots/showcase/)
 just open            # Compile and open the demo PDF
 just dev             # Watch with live-reload and open PDF

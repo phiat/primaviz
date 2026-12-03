@@ -2,8 +2,10 @@
 //
 // Functions are implemented in focused modules:
 //   sizing.typ  — resolve-size, page-grid
-//   fonts.typ   — label-fits-inside, density-skip, font-for-space,
-//                 try-fit-label, spread-labels, place-cartesian-label
+//   fonts.typ   — text measuring (text-width, text-height, max-text-width), font fitting
+//                 (fit-font-size, fit-cell-label, label-fits-inside, try-fit-label),
+//                 label thinning (label-stride, spread-indices, thin-indices, fit-pitch)
+//                 and placement (pin, place-centered, spread-labels)
 //
 // This file re-exports everything so existing imports continue to work.
 

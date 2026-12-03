@@ -1,6 +1,6 @@
 // legend.typ - Legend rendering primitives
 
-#import "../theme.typ": *
+#import "../theme.typ": get-color
 #import "../util.typ": heat-color
 #import "fonts.typ": pin
 #import "axes.typ": _clip-label, value-text

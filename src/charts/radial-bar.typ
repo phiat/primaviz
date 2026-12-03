@@ -1,5 +1,5 @@
 // radial-bar.typ - Radial bar chart (bars radiating outward from center in a circle)
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-ctx, get-color, _page-color
 #import "../util.typ": normalize-data, nice-ticks, clamp, format-label
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
@@ -46,7 +46,7 @@
   let scale = if calc.max(..values, 0) > 0 { nice-ticks(0, calc.max(..values), count: 4) } else { (ticks: (0, 1), max: 1) }
   let scale-max = scale.max
   let slice-deg = 360 / n
-  let bg = if t.background != none { t.background } else { white }
+  let bg = _page-color(t)
   let mid-of(i) = -90 + (i + 0.5) * slice-deg
   let frac-of(v) = clamp(v / scale-max, 0, 1)
   let value-text(v) = format-label(v, t, str(calc.round(v, digits: 1)))

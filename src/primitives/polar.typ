@@ -3,6 +3,8 @@
 // Geometry only: points, wedges, rings. Label placement lives in
 // polar-labels.typ, frame/legend sizing in radial.typ.
 
+#import "../theme.typ": _page-color
+
 /// Returns an array of (x, y) points approximating an arc.
 ///
 /// - cx (length): Center x
@@ -126,6 +128,6 @@
 /// - thickness (length): Stroke width
 /// -> stroke
 #let separator-stroke(theme, thickness: 0.5pt) = {
-  let color = if theme.background != none { theme.background } else { white }
+  let color = _page-color(theme)
   thickness + color
 }

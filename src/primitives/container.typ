@@ -1,6 +1,5 @@
 // container.typ - Chart container wrapper
 
-#import "../theme.typ": *
 #import "./title.typ": draw-title
 
 /// Fallback inset for non-theme contexts (e.g. heatmap overhead calc).

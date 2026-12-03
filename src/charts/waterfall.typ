@@ -1,5 +1,6 @@
 // waterfall.typ - Waterfall chart (bridge chart)
-#import "../theme.typ": _resolve-ctx, get-color, _is-dark
+#import "../theme.typ": _resolve-ctx, get-color
+#import "../primitives/status.typ": status-colors
 #import "../util.typ": normalize-data
 #import "../validate.typ": validate-simple-data
 #import "../primitives/frame.typ": cartesian-frame
@@ -52,14 +53,10 @@
   let n = values.len()
   let (width, height) = resolve-size(width, height, size, n: n, theme: t)
 
-  // Resolve colors — check theme passthrough keys, then params, then defaults
-  let has-dark-bg = _is-dark(t)
-  let pos-color = if positive-color != none { positive-color }
-    else if "positive-color" in t { t.positive-color }
-    else if has-dark-bg { rgb("#4ade80") } else { rgb("#16a34a") }
-  let neg-color = if negative-color != none { negative-color }
-    else if "negative-color" in t { t.negative-color }
-    else if has-dark-bg { rgb("#f87171") } else { rgb("#dc2626") }
+  // Resolve colors: the parameter, else the theme's status colours
+  let status = status-colors(t)
+  let pos-color = if positive-color != none { positive-color } else { status.positive }
+  let neg-color = if negative-color != none { negative-color } else { status.negative }
   let tot-color = if total-color != none { total-color } else { get-color(t, 0) }
 
   // Types: auto-detect if not provided (first and last bars are totals)

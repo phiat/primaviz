@@ -15,31 +15,6 @@
   estimated-width <= available-width and estimated-height <= available-height
 }
 
-/// Returns a skip factor N so that showing every Nth label maintains min-spacing.
-///
-/// - count (int): Total number of labels
-/// - available-length (length): Total available length for all labels
-/// - min-spacing (length): Minimum spacing between label centers
-/// -> int
-#let density-skip(count, available-length, min-spacing: 12pt) = {
-  if count <= 0 { return 1 }
-  let per-label = available-length / count
-  if per-label >= min-spacing { 1 } else { calc.ceil(min-spacing / per-label) }
-}
-
-/// Computes a font size that fits within the available space.
-///
-/// Returns `min(base-size, max(min-size, available * ratio))`.
-///
-/// - available (length): Available space (width or height)
-/// - base-size (length): Preferred/maximum font size
-/// - min-size (length): Floor font size
-/// - ratio (float): Fraction of available space to use
-/// -> length
-#let font-for-space(available, base-size, min-size: 4pt, ratio: 0.6) = {
-  calc.min(base-size, calc.max(min-size, available * ratio))
-}
-
 /// Tries shrinking a label font from `base-size` down to `shrink-min` until it fits.
 ///
 /// Returns `(fits: bool, size: length)`.
@@ -64,46 +39,12 @@
   result
 }
 
-/// Places a label near a Cartesian point with quadrant-aware alignment.
+/// Whether two `(x, y, w, h)` boxes overlap.
 ///
-/// Clamps the label position to stay within the given bounds rectangle.
-/// Optionally draws a leader line from the original point to the displaced label.
-///
-/// - x (length): Original x position
-/// - y (length): Original y position
-/// - body (content): Label content to place
-/// - bounds (dictionary): Dict with `left`, `right`, `top`, `bottom` keys
-/// - box-width (length): Width of the label box
-/// - box-height (length): Height of the label box
-/// - offset-y (length): Vertical offset from the point (negative = above)
-/// - leader (bool): Whether to draw a leader line
-/// - leader-stroke (stroke): Stroke style for the leader line
-/// -> content
-#let place-cartesian-label(x, y, body, bounds, box-width: 40pt, box-height: 12pt, offset-y: -12pt, leader: false, leader-stroke: 0.5pt + gray) = {
-  // Determine quadrant-aware offset: push label away from center
-  let cx = (bounds.left + bounds.right) / 2
-  let cy = (bounds.top + bounds.bottom) / 2
-
-  let offset-x = if x >= cx { 8pt } else { -8pt - box-width }
-
-  // Compute displaced position
-  let lx = x + offset-x
-  let ly = y + offset-y
-
-  // Clamp to bounds
-  let lx = calc.max(bounds.left, calc.min(bounds.right - box-width, lx))
-  let ly = calc.max(bounds.top, calc.min(bounds.bottom - box-height, ly))
-
-  // Leader line from original point to label anchor
-  if leader {
-    place(left + top,
-      line(start: (x, y), end: (lx + box-width / 2, ly + box-height / 2), stroke: leader-stroke))
-  }
-
-  // Label
-  place(left + top, dx: lx, dy: ly,
-    box(width: box-width, align(center, body)))
-}
+/// - a (dictionary): First box, with `x`, `y`, `w` and `h`
+/// - b (dictionary): Second box
+/// -> bool
+#let boxes-overlap(a, b) = a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
 
 /// Pins a label to its placement point by vertical alignment, independent of
 /// the surrounding document's font size.

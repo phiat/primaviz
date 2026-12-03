@@ -3,16 +3,9 @@
 #import "../util.typ": normalize-data
 #import "../validate.typ": validate-simple-data
 #import "../primitives/frame.typ": cartesian-frame
-#import "../primitives/axes.typ": value-axis, category-axis, fit-label-size, value-text
+#import "../primitives/axes.typ": value-axis, baseline-axis, category-axis, fit-label-size, value-text
 #import "../primitives/layout.typ": resolve-size, pin
 #import "../primitives/row-chart.typ": row-chart
-
-// The value axis of a lollipop chart: always includes the zero baseline.
-// `pad` is the room value labels past negative dots need below the axis start.
-#let _stem-axis(values, title, pad: 0pt) = {
-  let (lo, hi) = (calc.min(0, ..values), calc.max(0, ..values))
-  value-axis(lo, if lo == hi { 1 } else { hi }, title: title, pad: (lo: if lo < 0 { pad } else { 0pt }))
-}
 
 /// Renders a vertical lollipop chart with a thin stem and circle dot per category.
 ///
@@ -57,7 +50,7 @@
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
-    y: _stem-axis(values, y-label, pad: if show-values { 1.2 * t.value-label-size + dot-size / 2 + t.label-offset } else { dot-size / 2 }),
+    y: baseline-axis(calc.min(0, ..values), calc.max(0, ..values), y-label, pad: if show-values { 1.2 * t.value-label-size + dot-size / 2 + t.label-offset } else { dot-size / 2 }),
     baseline: (y: 0), annotations: annotations, title: title,
     reserve: (top: if show-values { t.value-label-size + t.label-offset } else { 0pt }),
     p => {

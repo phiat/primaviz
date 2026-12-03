@@ -1,5 +1,5 @@
 // wordcloud.typ - Word cloud chart (spiral placement with collision detection)
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-ctx, get-color, _page-color
 #import "../util.typ": nonzero
 #import "../validate.typ": validate-wordcloud-data
 #import "../primitives/container.typ": chart-container
@@ -68,7 +68,7 @@
   // Font weight alternation for visual variety
   let font-weights = ("bold", "regular", "bold", "medium", "regular")
 
-  let bg = if t.background != none { t.background } else { white }
+  let bg = _page-color(t)
   let inner-w = width - 2 * padding
   let inner-h = height - 2 * padding
 
@@ -100,13 +100,12 @@
       true
     } else {
       // All 4 corners must be inside the shape
-      let corners = ((bx, by), (bx + bw, by), (bx, by + bh), (bx + bw, by + bh))
       let mid = iw / 2
-      corners.all(c => {
-        let yf = calc.max(0, calc.min(1, c.at(1) / ih))
-        let half = shape-width-at(yf) / 2
-        c.at(0) >= mid - half and c.at(0) <= mid + half
-      })
+      let (x2, y2) = (bx + bw, by + bh)
+      let top = shape-width-at(calc.max(0, calc.min(1, by / ih))) / 2
+      let bot = shape-width-at(calc.max(0, calc.min(1, y2 / ih))) / 2
+      (bx >= mid - top and bx <= mid + top and x2 >= mid - top and x2 <= mid + top and
+        bx >= mid - bot and bx <= mid + bot and x2 >= mid - bot and x2 <= mid + bot)
     }
   }
 
@@ -170,6 +169,7 @@
 
       // Golden angle offset per word for natural distribution
       let offset = wi * 137.5
+      let hit = none
 
       for step in range(3000) {
         let theta = (step * 15 + offset) * 1deg  // (24 points per revolution)
@@ -183,9 +183,16 @@
         if not in-bounds(try-x, try-y, ww, wh) { continue }
 
         // Check AABB overlap with all placed words
-        let clear = placed.all(p =>
-          try-x + ww <= p.x or p.x + p.w <= try-x or
-          try-y + wh <= p.y or p.y + p.h <= try-y)
+        // (the word that blocked the last try is the likeliest to block this one)
+        let clear = true
+        if hit != none {
+          let p = placed.at(hit)
+          if not (try-x + ww <= p.x or p.x + p.w <= try-x or try-y + wh <= p.y or p.y + p.h <= try-y) { clear = false }
+        }
+        if clear {
+          hit = placed.position(p => not (try-x + ww <= p.x or p.x + p.w <= try-x or try-y + wh <= p.y or p.y + p.h <= try-y))
+          clear = hit == none
+        }
 
         if clear {
           px = try-x

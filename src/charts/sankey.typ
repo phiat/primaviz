@@ -1,5 +1,5 @@
 // sankey.typ - Sankey / flow diagrams
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-ctx, get-color, _page-color
 #import "../util.typ": nonzero, format-number, format-label
 #import "../validate.typ": validate-sankey-data
 #import "../primitives/container.typ": chart-container
@@ -141,7 +141,7 @@
   let sorted-flows = flows.sorted(key: f => layer.at(f.from) * 1000 + layer.at(f.to))
 
   // ── Render ────────────────────────────────────────────────────────────
-  let page-bg = if t.background == none { white } else { t.background }
+  let page-bg = _page-color(t)
   align(center, chart-container(width, height, title, t)[
     #box(width: width, height: height)[
       // Draw flows first (behind nodes)

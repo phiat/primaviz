@@ -236,9 +236,11 @@
   } else if mode == "comma" {
     // Add comma separators - Typst doesn't have built-in number formatting
     // so we'll build the string manually
+    // `str` writes the sign as a hyphen or, on current compilers, as a true minus sign
     let s = str(calc.round(val, digits: digits))
-    let negative = s.starts-with("-")
-    let abs-str = if negative { s.slice(1) } else { s }
+    let sign = s.clusters().first()
+    let negative = sign == "-" or sign == "−"
+    let abs-str = if negative { s.clusters().slice(1).join() } else { s }
     let parts = abs-str.split(".")
     let int-str = parts.at(0)
     let result = ""
@@ -256,7 +258,7 @@
     if parts.len() > 1 {
       result = result + "." + parts.at(1)
     }
-    if negative { "-" + result } else { result }
+    if negative { sign + result } else { result }
   } else if mode == "percent" {
     str(calc.round(val, digits: digits)) + "%"
   } else {
