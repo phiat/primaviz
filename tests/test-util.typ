@@ -1,7 +1,10 @@
 // test-util.typ — Assertions on the pure helpers in util.typ: contrast, colour ramps,
-// error normalisation, nice ticks and the calendar
+// error normalisation, nice ticks, the tick labels of the horizontal charts and the calendar
 
 #import "../src/util.typ": own-digits, format-number, format-label, contrast-ratio, contrast-text, lerp-color, heat-color, normalize-errors, nice-ticks, day-of-week
+#import "../src/primitives/rows.typ": linear-x-ticks
+#import "../src/primitives/axes.typ": tick-labels
+#import "../src/theme.typ": default-theme
 
 #set page(margin: 0.5cm)
 
@@ -107,6 +110,55 @@
 #assert(0 in nice-ticks(-5, 5).ticks)
 // An explicit step is honoured
 #assert.eq(nice-ticks(0, 97, step: 25).step, 25)
+
+// linear-x-ticks: the tick labels of the horizontal charts (horizontal bar, lollipop,
+// dumbbell, diverging, bullet). They come from `tick-labels`, the function the cartesian
+// charts use. With `number-format: "auto"`, every label of an axis is in SI once any
+// tick shown is 10000 or more.
+#let x-labels(nt, lo, hi, theme: default-theme) = linear-x-ticks(nt, lo, hi, 0pt, 100pt, theme).map(tk => ascii(tk.label))
+// Axes with a tick of 10000 or more: all labels in SI, the ticks below 10000 included
+#let nt20k = nice-ticks(0, 20000)
+#assert.eq(x-labels(nt20k, nt20k.min, nt20k.max), ("0", "5k", "10k", "15k", "20k"))
+#let nt12k = nice-ticks(0, 12000)
+#assert.eq(x-labels(nt12k, nt12k.min, nt12k.max), ("0", "2k", "4k", "6k", "8k", "10k", "12k"))
+#let nt-neg = nice-ticks(-15000, 5000)
+#assert.eq(x-labels(nt-neg, nt-neg.min, nt-neg.max), ("-15k", "-10k", "-5k", "0", "5k"))
+#let nt-m = nice-ticks(0, 2500000)
+#assert.eq(x-labels(nt-m, nt-m.min, nt-m.max), ("0", "500k", "1M", "1.5M", "2M", "2.5M"))
+// A tick of exactly 10000 is enough
+#let nt-edge = (min: 0, max: 10000, step: 5000, ticks: (0, 5000, 10000), digits: 0)
+#assert.eq(x-labels(nt-edge, 0, 10000), ("0", "5k", "10k"))
+// Axes with every tick below 10000 keep their plain labels
+#let nt8k = nice-ticks(0, 8000)
+#assert.eq(x-labels(nt8k, nt8k.min, nt8k.max), ("0", "2000", "4000", "6000", "8000"))
+#let nt-small = nice-ticks(0, 1)
+#assert.eq(x-labels(nt-small, nt-small.min, nt-small.max), ("0", "0.2", "0.4", "0.6", "0.8", "1"))
+#let nt-1k = nice-ticks(1000, 1100)
+#assert.eq(x-labels(nt-1k, nt-1k.min, nt-1k.max), ("1000", "1020", "1040", "1060", "1080", "1100"))
+// A tick outside the drawn range is not part of the axis: 0 to 9500 draws 0 to 8000
+#let nt95 = nice-ticks(0, 9500)
+#assert.eq(nt95.ticks.last(), 10000)
+#assert.eq(x-labels(nt95, 0, 9500), ("0", "2000", "4000", "6000", "8000"))
+// The other modes keep their own notation on a big axis
+#let theme-plain = (..default-theme, number-format: "plain")
+#assert.eq(x-labels(nt20k, 0, 20000, theme: theme-plain), ("0", "5000", "10000", "15000", "20000"))
+#let theme-comma = (..default-theme, number-format: "comma")
+#assert.eq(x-labels(nt20k, 0, 20000, theme: theme-comma), ("0", "5,000", "10,000", "15,000", "20,000"))
+#let theme-si = (..default-theme, number-format: "si")
+#assert.eq(x-labels(nt8k, 0, 8000, theme: theme-si), ("0", "2k", "4k", "6k", "8k"))
+// The labels equal the cartesian charts' labels for the same ticks
+#for nt in (nt20k, nt12k, nt-neg, nt-m, nt-edge, nt8k, nt-small, nt-1k) {
+  assert.eq(
+    linear-x-ticks(nt, nt.min, nt.max, 0pt, 100pt, default-theme).map(tk => tk.label),
+    tick-labels(nt, default-theme),
+    message: "same labels as the cartesian axis for " + repr(nt.ticks),
+  )
+}
+// Positions and values do not depend on the labels
+#assert.eq(
+  linear-x-ticks(nt20k, 0, 20000, 10pt, 110pt, default-theme).map(tk => (tk.x, tk.value)),
+  ((10pt, 0), (35pt, 5000), (60pt, 10000), (85pt, 15000), (110pt, 20000)),
+)
 
 == day-of-week
 // 0 = Monday ... 6 = Sunday
