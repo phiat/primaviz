@@ -1,7 +1,7 @@
 // test-util.typ — Assertions on the pure helpers in util.typ: contrast, colour ramps,
 // error normalisation, nice ticks and the calendar
 
-#import "../src/util.typ": format-number, format-label, contrast-ratio, contrast-text, lerp-color, heat-color, normalize-errors, nice-ticks, day-of-week
+#import "../src/util.typ": own-digits, format-number, format-label, contrast-ratio, contrast-text, lerp-color, heat-color, normalize-errors, nice-ticks, day-of-week
 
 #set page(margin: 0.5cm)
 
@@ -48,6 +48,13 @@
 #assert.eq(label-of("percent", 7, digits: 0), "7%")
 #assert.eq(format-label(1234.5, (number-format: "comma"), "own"), format-number(1234.5, digits: 1, mode: "comma"))
 #assert.eq(format-label(1234.5, (number-format: (v, digits: auto) => [#digits #v]), "own"), [#auto #1234.5])
+
+== own-digits
+#assert.eq(own-digits(12), 0)
+#assert.eq(own-digits(5.0), 0)
+#assert.eq(own-digits(7.25), 2)
+#assert.eq(own-digits(-3.5), 1)
+#assert.eq(own-digits(0.12345), 3)
 
 == contrast-ratio and contrast-text
 // WCAG: black on white is 21:1, a colour on itself is 1:1, the ratio is symmetric

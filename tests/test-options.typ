@@ -162,3 +162,8 @@
   (nodes: ("A", "B", "C"), flows: ((from: 0, to: 1, value: 15000), (from: 0, to: 2, value: 2500))),
   show-values: true, title: "sankey, si", theme: (number-format: "si"),
 )
+#heatmap(
+  (rows: ("a", "b"), cols: ("x", "y"), values: ((1500, 2000), (3000, 40000))),
+  cell-size: 40pt, title: "gradient legend, comma", theme: comma,
+)
+#gauge-chart(1, min-val: 0.25, max-val: 2.75, title: "gauge scale ends keep their decimals, comma", theme: comma)

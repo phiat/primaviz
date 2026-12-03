@@ -297,6 +297,16 @@
   else { format-number(val, digits: digits, mode: mode) }
 }
 
+/// The number of decimals a number is written with, at most 3: 12 has none and 7.25 has two.
+/// Labels that print a number as it is use it as `digits` for the string modes of `number-format`.
+///
+/// - v (int, float): The number
+/// -> int
+#let own-digits(v) = {
+  let parts = str(v).split(".")
+  if parts.len() > 1 { calc.min(parts.at(1).len(), 3) } else { 0 }
+}
+
 /// Sorts a simple data dictionary by values.
 ///
 /// - data (dictionary): Dict with `labels` and `values` arrays

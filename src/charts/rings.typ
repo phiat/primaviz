@@ -1,6 +1,6 @@
 // rings.typ - Donut progress / fitness rings chart (Apple Watch style)
 #import "../theme.typ": _resolve-ctx, get-color, _page-color
-#import "../util.typ": nonzero, format-percent, format-label
+#import "../util.typ": nonzero, format-percent, format-label, own-digits
 #import "../validate.typ": validate-ring-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size
@@ -39,11 +39,6 @@
   let colors = array.range(n).map(i => get-color(t, i))
   let bg = _page-color(t)
   let pct(e) = format-percent(e.value / nonzero(e.max) * 100, t, digits: 0)
-  // Decimals a number is written with, up to 3: 12 has none, 7.25 has two
-  let own-digits(v) = {
-    let parts = str(v).split(".")
-    if parts.len() > 1 { calc.min(parts.at(1).len(), 3) } else { 0 }
-  }
 
   // Label column: swatch, name, and value / max under it
   let sw = t.legend-swatch-size

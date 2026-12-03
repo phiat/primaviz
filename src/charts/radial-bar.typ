@@ -1,6 +1,6 @@
 // radial-bar.typ - Radial bar chart (bars radiating outward from center in a circle)
 #import "../theme.typ": _resolve-ctx, get-color, _page-color
-#import "../util.typ": normalize-data, nice-ticks, clamp, format-label
+#import "../util.typ": normalize-data, nice-ticks, clamp, format-label, own-digits
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/polar.typ": place-wedge, separator-stroke
@@ -99,7 +99,7 @@
       // Scale values, at 12 o'clock just inside their circle, on the page colour
       #for v in scale.ticks.filter(v => v > 0 and v <= scale-max) {
         let label = box(fill: bg, inset: (x: 1.5pt, y: 0.5pt), radius: 1pt,
-          text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v, digits: 1)])
+          text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v, digits: own-digits(v))])
         let m = measure(label)
         place-centred(cx, cy - radius-of(v) + m.height / 2 + 1pt, m.width, m.height, label)
       }
