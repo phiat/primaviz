@@ -1,6 +1,6 @@
 // radar.typ - Radar/spider charts
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": nonzero
+#import "../util.typ": nonzero, format-label
 #import "../validate.typ": validate-series-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size
@@ -63,7 +63,7 @@
     let name = wrap-label(name, calc.max(60pt, size * 0.3), angle-of(i))
     let body = if single and show-value-labels {
       let v = text(size: label-size, weight: "bold", fill: legible(get-color(t, 0), bg),
-        top-edge: "cap-height", bottom-edge: "descender")[#series.at(0).values.at(i)]
+        top-edge: "cap-height", bottom-edge: "descender")[#format-label(series.at(0).values.at(i), t, series.at(0).values.at(i))]
       stack(dir: ttb, spacing: 2pt, name, v)
     } else { name }
     (angle: angle-of(i), body: body)
@@ -92,7 +92,7 @@
   // Scale labels: fractions of the maximum, in the fewest digits that tell them apart
   let scale-label(level) = {
     let v = max-val * level / 4
-    str(calc.round(v, digits: if max-val >= 20 { 0 } else if max-val >= 2 { 1 } else { 2 }))
+    format-label(v, t, str(calc.round(v, digits: if max-val >= 20 { 0 } else if max-val >= 2 { 1 } else { 2 })))
   }
 
   align(center, chart-container(size, box-h, title, lg.theme,

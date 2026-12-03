@@ -1,6 +1,6 @@
 // parliament.typ - Semicircular parliament/seat chart
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": normalize-data
+#import "../util.typ": normalize-data, format-label
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/legend.typ": draw-legend
@@ -52,7 +52,7 @@
   // Legend where the theme puts it: beside the hemicycle (which then shrinks
   // to leave room), or under/over it
   let entries = labels.enumerate().filter(((i, _)) => values.at(i) > 0)
-    .map(((i, lbl)) => (name: [#lbl (#values.at(i))], color: get-color(t, i)))
+    .map(((i, lbl)) => (name: [#lbl (#format-label(values.at(i), t, values.at(i)))], color: get-color(t, i)))
   let lp = t.legend-position
   let legend-on = show-legend and lp != "none" and entries.len() > 0
   let beside = lp == "left" or lp == "right"

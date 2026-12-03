@@ -1,6 +1,6 @@
 // scatter.typ - Scatter plot and bubble chart
 #import "../theme.typ": _resolve-ctx, get-color
-#import "../util.typ": nonzero, label-len
+#import "../util.typ": nonzero, label-len, format-label
 #import "../primitives/layout.typ": try-fit-label, resolve-size
 #import "../validate.typ": validate-scatter-data, validate-multi-scatter-data, validate-bubble-data, validate-multi-bubble-data
 #import "../primitives/frame.typ": cartesian-frame
@@ -74,9 +74,9 @@
 // Size legend below a bubble chart: three reference circles.
 #let _bubble-size-legend(size-label, size-max, max-radius, t) = if size-label != none {
   let ref-sizes = (
-    (size-max, str(calc.round(size-max))),
-    (calc.round(size-max * 0.5), str(calc.round(size-max * 0.5))),
-    (calc.round(size-max * 0.15), str(calc.round(size-max * 0.15))),
+    (size-max, format-label(size-max, t, str(calc.round(size-max)))),
+    (calc.round(size-max * 0.5), format-label(calc.round(size-max * 0.5), t, str(calc.round(size-max * 0.5)))),
+    (calc.round(size-max * 0.15), format-label(calc.round(size-max * 0.15), t, str(calc.round(size-max * 0.15)))),
   )
   draw-size-legend(ref-sizes, max-radius, size-max, t, title: size-label)
 }

@@ -98,3 +98,28 @@
   ((name: "Move", value: 75, max: 100), (name: "Stand", value: 10, max: 12)),
   title: "rings, percent format", theme: fr-theme,
 )
+
+== Number format function, numbers a chart prints itself
+// Heatmap and correlation cells, gauge and radar scales, radial-bar values, the bubble
+// size legend, sankey node values, parliament legends, ring values and metric cards
+#import "../src/util.typ": format-label
+#import "data.typ": heatmap-data, correlation-data, radar-data, bubble-data
+#let fr-all = (number-format: fr, percent-format: fr-pct)
+#assert.eq(format-label(1234.5, (number-format: fr), "plain"), "1234,5\u{202F}€")
+#assert.eq(format-label(1234.5, (number-format: "auto"), "plain"), "plain")
+#heatmap(heatmap-data, title: "heatmap cells, function format", theme: fr-all)
+#correlation-matrix(correlation-data, title: "correlation matrix, function format", theme: fr-all)
+#gauge-chart(65, title: "gauge, function format", theme: fr-all)
+#radar-chart(radar-data, title: "radar scale, function format", theme: fr-all)
+#radial-bar-chart((labels: ("A", "B", "C"), values: (85, 62, 30)), title: "radial bar, function format", theme: fr-all)
+#bubble-chart(bubble-data, size-label: "Size", title: "bubble size legend, function format", theme: fr-all)
+#sankey-chart(
+  (nodes: ("A", "B", "C"), flows: ((from: 0, to: 1, value: 5000), (from: 0, to: 2, value: 2000))),
+  show-values: true, title: "sankey, function format", theme: fr-all,
+)
+#parliament-chart((labels: ("A", "B", "C"), values: (120, 95, 70)), title: "parliament, function format", theme: fr-all)
+#ring-progress(
+  ((name: "Move", value: 75, max: 100), (name: "Stand", value: 10, max: 12)),
+  title: "rings value / max, function format", theme: fr-all,
+)
+#metric-card(value: 1234.5, label: "Revenue", delta: 12.5, theme: fr-all)
