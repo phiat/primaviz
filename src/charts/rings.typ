@@ -39,11 +39,16 @@
   let colors = array.range(n).map(i => get-color(t, i))
   let bg = _page-color(t)
   let pct(e) = format-percent(e.value / nonzero(e.max) * 100, t, digits: 0)
+  // Decimals a number is written with, up to 3: 12 has none, 7.25 has two
+  let own-digits(v) = {
+    let parts = str(v).split(".")
+    if parts.len() > 1 { calc.min(parts.at(1).len(), 3) } else { 0 }
+  }
 
   // Label column: swatch, name, and value / max under it
   let sw = t.legend-swatch-size
   let name-text(e) = text(size: t.legend-size, weight: "bold", fill: t.text-color)[#e.name]
-  let value-text(e) = text(size: t.value-label-size, fill: t.text-color-light)[#format-label(e.value, t, e.value) / #format-label(e.max, t, e.max) (#pct(e))]
+  let value-text(e) = text(size: t.value-label-size, fill: t.text-color-light)[#format-label(e.value, t, e.value, digits: own-digits(e.value)) / #format-label(e.max, t, e.max, digits: own-digits(e.max)) (#pct(e))]
   let col-w = if show-labels {
     sw + 6pt + 2pt + calc.max(..entries.map(e => calc.max(measure(name-text(e)).width, if show-values { measure(value-text(e)).width } else { 0pt })))
   } else { 0pt }

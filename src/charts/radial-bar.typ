@@ -49,7 +49,7 @@
   let bg = _page-color(t)
   let mid-of(i) = -90 + (i + 0.5) * slice-deg
   let frac-of(v) = clamp(v / scale-max, 0, 1)
-  let value-text(v) = format-label(v, t, str(calc.round(v, digits: 1)))
+  let value-text(v) = format-label(v, t, str(calc.round(v, digits: 1)), digits: 1)
 
   // Name (and value) beside each tip. How far out a tip is depends on the
   // radius, so the labels are first measured, then the circle is sized.
@@ -99,7 +99,7 @@
       // Scale values, at 12 o'clock just inside their circle, on the page colour
       #for v in scale.ticks.filter(v => v > 0 and v <= scale-max) {
         let label = box(fill: bg, inset: (x: 1.5pt, y: 0.5pt), radius: 1pt,
-          text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v)])
+          text(size: t.axis-label-size, fill: t.text-color-light, top-edge: "cap-height", bottom-edge: "baseline")[#format-label(v, t, v, digits: 1)])
         let m = measure(label)
         place-centred(cx, cy - radius-of(v) + m.height / 2 + 1pt, m.width, m.height, label)
       }
