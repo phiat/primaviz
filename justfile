@@ -36,6 +36,31 @@ watch-demo name:
 test:
     typst compile --root . tests/test-all.typ
 
+# Compile each case of tests/errors.typ; every case has to fail with its expected message
+test-errors:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+    # `typst query` prints a JSON array of "key|fragment" strings; the fragments hold no quotes
+    typst query --root . --input case=list tests/errors.typ "<case>" --field value >"$work/list" 2>"$work/list.log" \
+        || { cat "$work/list.log"; exit 1; }
+    n=0; failed=0
+    while IFS='|' read -r key fragment; do
+        [ -n "$key" ] || continue
+        n=$((n + 1))
+        if typst compile --root . --input "case=$key" tests/errors.typ "$work/out.pdf" 2>"$work/err.log"; then
+            echo "FAIL $key: the compile succeeded"
+            failed=$((failed + 1))
+        elif ! grep -qF -- "$fragment" "$work/err.log"; then
+            echo "FAIL $key: the error does not contain: $fragment"
+            head -n 3 "$work/err.log"
+            failed=$((failed + 1))
+        fi
+    done < <(grep -o '"[^"]*"' "$work/list" | tr -d '"')
+    if [ "$n" -eq 0 ]; then echo "ERROR: no cases found in tests/errors.typ"; exit 1; fi
+    if [ "$failed" -ne 0 ]; then echo "$failed of $n error cases failed"; exit 1; fi
+    echo "All $n error cases fail with their expected message"
+
 # Regenerate all screenshots from demos and showcase
 screenshots:
     #!/usr/bin/env bash
@@ -49,9 +74,9 @@ screenshots:
     optipng -o2 -quiet screenshots/demo/*.png screenshots/showcase/*.png || echo "optipng not found, skipping optimization"
     echo "Generated $(ls screenshots/demo/*.png screenshots/showcase/*.png | wc -l) screenshots"
 
-# Compile demo + demos + showcase + tests (full CI check)
-check: demo demos showcase test
-    @echo "All compilations passed"
+# Compile demo + demos + showcase + tests, then run the error cases (what CI runs)
+check: demo demos showcase test test-errors
+    @echo "All checks passed"
 
 # Full build: compile everything, regenerate screenshots
 build: check screenshots
