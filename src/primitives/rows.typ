@@ -252,9 +252,15 @@
 // ---------------------------------------------------------------------------
 
 /// Height an x axis occupies below its baseline: tick labels, and the title
-/// when there is one. Uses the same offsets as the cartesian charts (labels at
-/// `label-offset`, title at `axis-label-gap + tick-h + axis-title-gap`), so
-/// charts reserving this and drawing with `draw-x-axis` line up with them.
+/// when there is one. The tick labels start `label-offset` below the baseline,
+/// or `max(label-offset, tick-length + 2pt)` when tick marks are drawn. The
+/// title starts `axis-label-gap + tick-h + axis-title-gap` below the baseline,
+/// where `tick-h` is the height of a tick label. `draw-x-axis` places the tick
+/// labels and the title at these offsets. `cartesian-frame` has its own offsets.
+/// Its tick labels start `g` below the baseline, with
+/// `g = label-offset + 0.6 * tick-length` when tick marks are drawn and
+/// `g = label-offset` otherwise. Its title starts
+/// `g + tick-h + 0.3 * axis-label-size + axis-title-gap` below the baseline.
 ///
 /// - theme (dictionary): Resolved theme
 /// - title (none, content): Axis title
@@ -317,7 +323,7 @@
 ///   grid lines are drawn from here down to the baseline
 /// - axis-line (bool): Draw the baseline
 /// - marks (bool): Draw small tick marks under the baseline
-/// - title (none, content): Axis title, drawn at the cartesian charts' offset
+/// - title (none, content): Axis title, drawn below the tick labels by `draw-axis-titles`
 /// - min-gap (length): Clear space wanted between neighbouring labels
 /// -> content
 #let draw-x-axis(
