@@ -12,6 +12,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - box-width (float): Box width as fraction of slot (0 to 1)
 /// - show-values (bool): Display five-number summary labels beside each box. Where boxes sit
 ///   too close for all five, the labels shrink (to a legible floor), then thin out to the
@@ -30,6 +31,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   box-width: 0.5,
   show-values: false,
   show-grid: auto,
@@ -57,7 +59,7 @@
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
     y: value-axis(lo, hi, title: y-label),
-    title: title, annotations: annotations,
+    title: title, subtitle: subtitle, annotations: annotations,
     p => {
       let (px, py) = (p.px, p.py)
       let half-box = p.X.pitch * box-width / 2

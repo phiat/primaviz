@@ -139,6 +139,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
 /// - point-size (length): Diameter of point markers
@@ -153,6 +154,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   x-label: none,
   y-label: none,
   point-size: 5pt,
@@ -170,7 +172,7 @@
   let axes = _xy-axes(series.map(s => s.points).join(), point-size / 2 + 1pt, x-label, y-label)
 
   cartesian-frame(width, height, t, x: axes.x, y: axes.y,
-    title: title, annotations: annotations, extra-legend-separation: extra-legend-separation,
+    title: title, subtitle: subtitle, annotations: annotations, extra-legend-separation: extra-legend-separation,
     legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, swatch-type: "circle", fit-width: true, max-width: legend-max-width(width, t)),
     p => {
       for (si, s) in series.enumerate() {
@@ -190,6 +192,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
 /// - min-radius (length): Minimum bubble radius
@@ -207,6 +210,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   x-label: none,
   y-label: none,
   size-label: none,
@@ -235,7 +239,7 @@
     radii: sizes.map(s => _bubble-radius(s, size-min, size-range, r) + 1pt))
 
   cartesian-frame(width, height, t, x: axes.x, y: axes.y,
-    title: title, annotations: annotations,
+    title: title, subtitle: subtitle, annotations: annotations,
     legend: _bubble-size-legend(size-label, size-max, max-radius, t),
     p => {
       let (px, py) = (p.px, p.py)
@@ -314,6 +318,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
 /// - min-radius (length): Minimum bubble radius
@@ -329,6 +334,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   x-label: none,
   y-label: none,
   size-label: none,
@@ -354,7 +360,7 @@
   let series-legend = draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, swatch-type: "circle", fit-width: true, max-width: legend-max-width(width, t))
 
   cartesian-frame(width, height, t, x: axes.x, y: axes.y,
-    title: title, annotations: annotations,
+    title: title, subtitle: subtitle, annotations: annotations,
     legend: { series-legend; _bubble-size-legend(size-label, size-max, max-radius, t) },
     p => {
       for (si, s) in series.enumerate() {

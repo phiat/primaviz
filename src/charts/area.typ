@@ -17,6 +17,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-line (bool): Draw the line on top of the filled area
 /// - show-points (bool): Draw data point markers
 /// - fill-opacity (ratio): Opacity of the filled area
@@ -35,6 +36,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-line: true,
   show-points: false,
   fill-opacity: 40%,
@@ -61,7 +63,7 @@
     x: category-axis(labels, title: x-label, mode: "points", inset: _point-inset(show-points, point-size, line-width)),
     y: value-axis(calc.min(0, ..values), calc.max(0, ..values), title: y-label),
     baseline: (y: 0), annotations: annotations,
-    title: title, show-ticks: show-ticks, show-minor-grid: show-minor-grid,
+    title: title, subtitle: subtitle, show-ticks: show-ticks, show-minor-grid: show-minor-grid,
     extra-legend-separation: extra-legend-separation,
     p => {
       let (px, py) = (p.px, p.py)
@@ -90,6 +92,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-lines (bool): Draw boundary lines between series
 /// - fill-opacity (ratio): Opacity of each filled area
 /// - line-width (auto, length): Stroke width of boundary lines; `auto` uses the theme's `stroke-mid`
@@ -105,6 +108,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-lines: true,
   fill-opacity: 70%,
   line-width: auto,
@@ -138,7 +142,7 @@
     x: category-axis(labels, title: x-label, mode: "points", inset: _point-inset(false, 0pt, line-width)),
     y: value-axis(calc.min(0, ..all-totals), calc.max(0, ..all-totals), title: y-label),
     baseline: (y: 0), annotations: annotations,
-    title: title, extra-legend-separation: extra-legend-separation,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
     legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
     p => {
       let (px, py) = (p.px, p.py)

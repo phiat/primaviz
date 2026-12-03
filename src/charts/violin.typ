@@ -18,6 +18,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-box (bool): Draw a small box-plot (median + IQR) inside each violin
 /// - bandwidth (auto, float): KDE bandwidth; `auto` uses Silverman's rule
 /// - samples (int): Number of evaluation points along the density curve
@@ -33,6 +34,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-box: true,
   bandwidth: auto,
   samples: 30,
@@ -100,7 +102,7 @@
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
     y: value-axis(calc.min(..kdes.map(k => k.lo)), calc.max(..kdes.map(k => k.hi)), title: y-label),
-    title: title, annotations: annotations,
+    title: title, subtitle: subtitle, annotations: annotations,
     p => {
       let (px, py) = (p.px, p.py)
       // Widest half of a violin: 40% of its slot

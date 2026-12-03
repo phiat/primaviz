@@ -46,6 +46,7 @@
 /// - height (auto, length): Chart height; `auto` gives every row room for its label
 /// - bar-height (float): Bar thickness as fraction of slot (0 to 1)
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display value labels beside bars
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -59,6 +60,7 @@
   height: auto,
   bar-height: 0.6,
   title: none,
+  subtitle: none,
   show-values: true,
   x-label: none,
   y-label: none,
@@ -71,7 +73,7 @@
   let t = _resolve-ctx(theme)
   let norm = normalize-data(data)
   row-chart(norm.labels, norm.values, width, height, size, t,
-    title: title, x-label: x-label, y-label: y-label, annotations: annotations,
+    title: title, subtitle: subtitle, x-label: x-label, y-label: y-label, annotations: annotations,
     extra-legend-separation: extra-legend-separation, show-values: show-values,
     (i, y, x-from, x-to, color, row-h) => {
       let bh = _slot-cap(t, row-h * bar-height)
@@ -185,6 +187,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show series legend
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -197,6 +200,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-legend: true,
   x-label: none,
   y-label: none,
@@ -217,7 +221,7 @@
     x: category-axis(labels, title: x-label),
     y: baseline-axis(calc.min(..all-values), calc.max(..all-values), y-label),
     baseline: (y: 0), annotations: annotations,
-    title: title, extra-legend-separation: extra-legend-separation,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
     legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
     p => {
       let (px, py) = (p.px, p.py)
@@ -240,6 +244,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show series legend
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -252,6 +257,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-legend: true,
   x-label: none,
   y-label: none,
@@ -270,7 +276,7 @@
     x: category-axis(labels, title: x-label),
     y: baseline-axis(calc.min(..stacks.map(s => s.lo)), calc.max(..stacks.map(s => s.hi)), y-label),
     baseline: (y: 0), annotations: annotations,
-    title: title, extra-legend-separation: extra-legend-separation,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
     legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
     p => {
       let (px, py) = (p.px, p.py)
@@ -293,6 +299,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show segment legend
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -305,6 +312,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-legend: true,
   x-label: none,
   y-label: none,
@@ -341,7 +349,7 @@
     x: category-axis(labels, title: x-label),
     y: baseline-axis(calc.min(..all.map(s => s.lo)), calc.max(..all.map(s => s.hi)), y-label),
     baseline: (y: 0), annotations: annotations,
-    title: title, extra-legend-separation: extra-legend-separation,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
     legend: draw-legend-auto(segment-names, t, show-legend: show-legend, fit-width: true, max-width: legend-max-width(width, t)),
     p => {
       let (px, py) = (p.px, p.py)

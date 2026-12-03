@@ -222,6 +222,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-points (bool): Draw data point markers
 /// - show-legend (bool): Show series legend
 /// - line-interpolation (str): "linear", "smooth", or "catmull-rom". Smooth and catmull-rom
@@ -243,6 +244,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-points: true,
   show-legend: true,
   line-width: auto,
@@ -268,7 +270,7 @@
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label, mode: "points", inset: inset),
     y: value-axis(calc.min(..all-values), calc.max(..all-values), title: y-label, inset: inset),
-    title: title, extra-legend-separation: extra-legend-separation, annotations: annotations,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation, annotations: annotations,
     legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend, swatch-type: "line", fit-width: true, max-width: legend-max-width(width, t)),
     p => {
       let (px, py) = (p.px, p.py)

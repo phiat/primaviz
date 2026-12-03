@@ -33,6 +33,7 @@
 /// - max-size (length): Font size for the highest-weight word
 /// - color (none, auto, color): `none` (default): the theme's first colour, paler for lighter words. A colour: that colour for every word. `auto`: a palette colour per word
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - padding (length): Inner padding around the word area
 /// - shape (str): Layout shape — `"rectangle"` (default),
 ///   `"circle"`, `"diamond"`, or `"triangle"`
@@ -46,6 +47,7 @@
   max-size: 36pt,
   color: none,
   title: none,
+  subtitle: none,
   padding: 8pt,
   shape: "rectangle",
   theme: none,
@@ -247,7 +249,7 @@
   }
 
   // Render all placed words
-  chart-container(width, height, title, t)[
+  chart-container(width, height, title, t, subtitle: subtitle)[
     #box(width: width, height: height, clip: true, inset: padding)[
       #for p in placed {
         let wd = p.word

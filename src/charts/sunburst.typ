@@ -118,6 +118,7 @@
 ///   clockwise from 3 o'clock; the default `-90deg` starts at 12 o'clock
 /// - min-angle (angle): Minimum angle for a segment to be rendered
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-labels (bool): Display name labels on segments
 /// - theme (none, dictionary): Theme overrides
 /// -> content
@@ -131,6 +132,7 @@
   start-angle: -90deg,
   min-angle: 0.1deg,
   title: none,
+  subtitle: none,
   show-labels: true,
   theme: none,
 ) = context {
@@ -228,7 +230,7 @@
   let (box-w, box-h) = (calc.max(chart-size, 2 * ext.x), calc.max(chart-size, 2 * ext.y))
   let (cx, cy) = (box-w / 2, box-h / 2)
 
-  align(center, chart-container(box-w, box-h, title, t)[
+  align(center, chart-container(box-w, box-h, title, t, subtitle: subtitle)[
     #box(width: box-w, height: box-h)[
       // Wedges first: placed content paints in order, so every label ends up
       // above every wedge, not under the next ring out

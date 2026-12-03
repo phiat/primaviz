@@ -18,6 +18,7 @@
 /// - width (length): Chart width
 /// - event-gap (auto, length): Vertical spacing between events; `auto` scales with the theme's `base-size` (7.5x, 60pt in the default theme)
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - marker-size (auto, length): Diameter of event marker circles; `auto` scales with the theme's `base-size` (1.5x, 12pt in the default theme)
 /// - theme (none, dictionary): Theme overrides
 /// -> content
@@ -26,6 +27,7 @@
   width: auto,
   event-gap: auto,
   title: none,
+  subtitle: none,
   marker-size: auto,
   theme: none,
 ) = context {
@@ -81,7 +83,7 @@
   }
   let chart-height = ys.last() + calc.max(blocks.last().h / 2, marker-size / 2) + 20pt
 
-  chart-container(width, chart-height, title, t)[
+  chart-container(width, chart-height, title, t, subtitle: subtitle)[
     #box(width: width, height: chart-height)[
       // Central vertical line (spine)
       #place(left + top, dx: center-x, dy: 10pt,

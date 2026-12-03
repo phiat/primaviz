@@ -6,6 +6,7 @@
 #import "../util.typ": nonzero, nice-ticks
 #import "../validate.typ": validate-bullet-data, validate-bullet-charts-data
 #import "../primitives/layout.typ": resolve-size, text-width, fit-font-size
+#import "../primitives/title.typ": draw-subtitle
 #import "../primitives/rows.typ": linear-x-ticks, draw-x-axis, x-axis-extent, tick-label-width
 
 // Qualitative band shades, darkest = poor, lightest = good
@@ -143,6 +144,7 @@
 /// - bar-height (auto, length): Height of each individual bullet bar; `auto` scales with the theme's `base-size` (3.125x, 25pt in the default theme)
 /// - gap (auto, length): Vertical spacing between bullets; `auto` scales with the theme's `base-size` (1.875x, 15pt in the default theme)
 /// - title (none, content, str): Optional heading above all bullets
+/// - subtitle (none, content): Optional subtitle below the title
 /// - theme (none, dictionary): Theme overrides
 /// -> content
 #let bullet-charts(
@@ -151,6 +153,7 @@
   bar-height: auto,
   gap: auto,
   title: none,
+  subtitle: none,
   theme: none,
 ) = context {
   layout(size => {
@@ -176,8 +179,14 @@
   })
 
   box(width: width)[
-    #if title != none {
-      align(center, text(size: t.title-size, weight: t.title-weight, fill: t.text-color)[#title])
+    #if title != none or subtitle != none {
+      if title != none {
+        align(center, text(size: t.title-size, weight: t.title-weight, fill: t.text-color)[#title])
+      }
+      if subtitle != none {
+        if title != none { v(1pt) }
+        draw-subtitle(subtitle, t)
+      }
       v(t.title-gap)
     }
 

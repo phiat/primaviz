@@ -19,6 +19,7 @@
 /// - dot-size (length): Diameter of the dot at the end of each stem
 /// - stem-width (auto, length): Thickness of the stem line; `auto` uses the theme's `stroke-thick`
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display value labels above dots
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -32,6 +33,7 @@
   dot-size: 8pt,
   stem-width: auto,
   title: none,
+  subtitle: none,
   show-values: true,
   x-label: none,
   y-label: none,
@@ -51,7 +53,7 @@
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
     y: baseline-axis(calc.min(0, ..values), calc.max(0, ..values), y-label, pad: if show-values { 1.2 * t.value-label-size + dot-size / 2 + t.label-offset } else { dot-size / 2 }),
-    baseline: (y: 0), annotations: annotations, title: title,
+    baseline: (y: 0), annotations: annotations, title: title, subtitle: subtitle,
     reserve: (top: if show-values { t.value-label-size + t.label-offset } else { 0pt }),
     p => {
       let (px, py) = (p.px, p.py)
@@ -86,6 +88,7 @@
 /// - dot-size (length): Diameter of the dot at the end of each stem
 /// - stem-width (auto, length): Thickness of the stem line; `auto` uses the theme's `stroke-thick`
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display value labels beside dots
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -99,6 +102,7 @@
   dot-size: 8pt,
   stem-width: auto,
   title: none,
+  subtitle: none,
   show-values: true,
   x-label: none,
   y-label: none,
@@ -112,7 +116,7 @@
   let norm = normalize-data(data)
   if norm.values.len() == 0 { return }
   row-chart(norm.labels, norm.values, width, height, size, t,
-    title: title, x-label: x-label, y-label: y-label, annotations: annotations,
+    title: title, subtitle: subtitle, x-label: x-label, y-label: y-label, annotations: annotations,
     show-values: show-values, reach: dot-size / 2,
     (i, y, x-from, x-to, color, row-h) => {
       place(left + top, line(start: (x-from, y), end: (x-to, y), stroke: color + stem-width))

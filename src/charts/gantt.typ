@@ -17,6 +17,7 @@
 /// - width (length): Chart width
 /// - height (auto, length): Chart height. If `auto`, computed from task count.
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - bar-height (auto, length): Height of each task bar; `auto` scales with the theme's `base-size` (1.75x, 14pt in the default theme)
 /// - gap (auto, length): Vertical gap between task bars; `auto` scales with the theme's `base-size` (0.5x, 4pt in the default theme)
 /// - show-grid (bool): Whether to draw vertical grid lines
@@ -35,6 +36,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   bar-height: auto,
   gap: auto,
   show-grid: true,
@@ -110,7 +112,7 @@
     draw-legend-auto(group-names.enumerate().map(((i, g)) => (name: g, color: get-color(t, i))), t, fit-width: true, max-width: legend-max-width(width, t))
   } else { none }
 
-  chart-container(width, body-height, title, t, legend: legend, extra-legend-separation: extra-legend-separation)[
+  chart-container(width, body-height, title, t, legend: legend, extra-legend-separation: extra-legend-separation, subtitle: subtitle)[
     #box(width: width, height: body-height)[
       // Column boundaries as light grid lines, thinned when columns are narrow
       #if show-grid {

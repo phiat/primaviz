@@ -18,6 +18,7 @@
 /// - size (length): Diameter of the chart
 /// - inner-radius (float): Inner hole as a fraction of the total radius (0.0 to 1.0)
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-labels (bool): Display category labels beside the bar tips
 /// - show-values (bool): Display numeric values at the bar tips
 /// - gap (float): Angular gap between bars in degrees
@@ -28,6 +29,7 @@
   size: 250pt,
   inner-radius: 0.3,
   title: none,
+  subtitle: none,
   show-labels: true,
   show-values: false,
   gap: 2,
@@ -82,7 +84,7 @@
   let r-in = r-out * inner-radius
   let radius-of(v) = r-in + (r-out - r-in) * frac-of(v)
 
-  align(center, chart-container(box-w, box-h, title, t)[
+  align(center, chart-container(box-w, box-h, title, t, subtitle: subtitle)[
     #box(width: box-w, height: box-h)[
       // Scale: a hairline circle per tick, the first being the baseline
       #for v in scale.ticks {

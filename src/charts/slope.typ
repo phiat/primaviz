@@ -17,6 +17,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - dot-size (auto, length): Diameter of endpoint dots; `auto` scales with the theme's `base-size` (0.75x, 6pt in the default theme)
 /// - line-width (auto, length): Stroke width of connecting lines; `auto` uses the theme's `stroke-thick`
 /// - show-values (bool): Display numeric values next to dots
@@ -27,6 +28,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   dot-size: auto,
   line-width: auto,
   show-values: true,
@@ -103,7 +105,7 @@
 
   let axis-stroke = t.stroke-thin + t.text-color-light.transparentize(50%)
 
-  chart-container(width, height, title, t)[
+  chart-container(width, height, title, t, subtitle: subtitle)[
     #box(width: width, height: height)[
       // Headers
       #for (x, name) in ((axis-x-left, start-label), (axis-x-right, end-label)) {

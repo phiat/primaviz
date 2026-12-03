@@ -16,6 +16,7 @@
 /// - width (auto, length): Chart width
 /// - height (auto, length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-points (bool): Draw point markers
 /// - line-width (auto, length): Stroke width of both lines; `auto` uses the theme's `stroke-thick`
 /// - point-size (length): Diameter of point markers
@@ -34,6 +35,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-points: true,
   line-width: auto,
   point-size: 6pt,
@@ -62,7 +64,7 @@
     x: category-axis(labels, title: x-label, mode: "points", inset: inset),
     y: value-axis(calc.min(..ls.values), calc.max(..ls.values), title: left-label, color: l-color, inset: inset),
     y2: value-axis(calc.min(..rs.values), calc.max(..rs.values), title: right-label, color: r-color, inset: inset),
-    title: title, extra-legend-separation: extra-legend-separation, annotations: annotations,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation, annotations: annotations,
     legend: draw-legend-auto(
       ((name: ls.name, color: l-color), (name: rs.name, color: r-color)),
       t, swatch-type: "line", fit-width: true, max-width: legend-max-width(width, t),

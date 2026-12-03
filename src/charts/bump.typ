@@ -22,6 +22,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - dot-size (length): Diameter of point markers at each period
 /// - line-width (auto, length): Stroke width of ranking lines; `auto` uses the theme's `stroke-heavy`
 /// - show-labels (bool): Show series name labels at start and end of lines
@@ -34,6 +35,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   dot-size: 5pt,
   line-width: auto,
   show-labels: true,
@@ -73,7 +75,7 @@
     x: category-axis(labels, mode: "points", inset: marker + 2pt),
     y: value-axis(rank-axis.min, rank-axis.max, ticks: rank-axis, inset: inset-y, labelled: not show-labels),
     axis-lines: (x: false, y: false),
-    title: title, extra-legend-separation: extra-legend-separation,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
     legend: draw-legend-auto(series.map(s => s.name), t, show-legend: show-legend and not show-labels, swatch-type: "line", fit-width: true, max-width: legend-max-width(width, t)),
     reserve: (left: calc.max(0pt, name-room - marker - 2pt), right: calc.max(0pt, name-room - marker - 2pt)),
     p => {

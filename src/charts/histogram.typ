@@ -16,6 +16,7 @@
 /// - width (length): Chart width
 /// - height (length): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - bins (auto, int): Number of bins; `auto` uses Sturges' rule
 /// - min-val (auto, int, float): Minimum bin edge; `auto` uses data minimum
 /// - max-val (auto, int, float): Maximum bin edge; `auto` uses data maximum
@@ -34,6 +35,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   bins: auto,
   min-val: auto,
   max-val: auto,
@@ -85,7 +87,7 @@
   cartesian-frame(width, height, t,
     x: value-axis(edges.first(), edges.last(), title: x-label, ticks: edge-ticks),
     y: value-axis(0, calc.max(..heights), title: y-label),
-    title: title, show-ticks: show-ticks, show-minor-grid: show-minor-grid,
+    title: title, subtitle: subtitle, show-ticks: show-ticks, show-minor-grid: show-minor-grid,
     baseline: (y: 0), annotations: annotations,
     reserve: (top: if show-values { t.value-label-size + t.label-offset } else { 0pt }),
     p => {
