@@ -22,6 +22,23 @@
   (calc.max(la, lb) + 0.05) / (calc.min(la, lb) + 0.05)
 }
 
+/// The colour a mark is drawn in, nudged until text in it is readable on
+/// the page: pale palette colours (yellow, pink) vanish as text on white.
+///
+/// - c (color): Wanted colour
+/// - bg (color): What it is drawn on
+/// - min-ratio (float): Contrast ratio to reach (3 is the large-text bar)
+/// -> color
+#let legible(c, bg, min-ratio: 3.0) = {
+  let out = c
+  let lighter-bg = luminance(bg) > 0.35
+  for _ in range(10) {
+    if contrast-ratio(out, bg) >= min-ratio { break }
+    out = if lighter-bg { out.darken(12%) } else { out.lighten(12%) }
+  }
+  out
+}
+
 /// Text colour for a label drawn on a filled mark, chosen by WCAG contrast
 /// ratio rather than a luma guess (white on `#e15759` is 3.6:1, black 5.8:1).
 ///

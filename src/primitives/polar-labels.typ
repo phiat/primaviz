@@ -1,9 +1,8 @@
 // polar-labels.typ - Label rules shared by the radial charts
 //
-// Every radial chart answers the same four questions about a label, and
+// Every radial chart answers the same three questions about a label, and
 // answers them here so a fix lands everywhere:
 //
-//   readable?   legible                  a mark colour that works as text on the page
 //   inside?     fit-wedge-label          largest size, best spot, best orientation
 //   outside?    place-outside-labels     around a circle, no collisions, leader if moved
 //   room?       polar-fit-radius         biggest circle that leaves room for them
@@ -17,44 +16,6 @@
 #import "polar.typ": polar-pt
 #import "paths.typ": place-dot
 #import "fonts.typ": spread-labels
-
-// ── Colour ──────────────────────────────────────────────────────────────
-
-// luminance and contrast-ratio live in util.typ (one WCAG implementation)
-#import "../util.typ": luminance, contrast-ratio
-
-/// The colour a mark is drawn in, nudged until text in it is readable on
-/// the page: pale palette colours (yellow, pink) vanish as text on white.
-///
-/// - c (color): Wanted colour
-/// - bg (color): What it is drawn on
-/// - min-ratio (float): Contrast ratio to reach (3 is the large-text bar)
-/// -> color
-#let legible(c, bg, min-ratio: 3.0) = {
-  let out = c
-  let lighter-bg = luminance(bg) > 0.35
-  for _ in range(10) {
-    if contrast-ratio(out, bg) >= min-ratio { break }
-    out = if lighter-bg { out.darken(12%) } else { out.lighten(12%) }
-  }
-  out
-}
-
-// ── Text fitting ────────────────────────────────────────────────────────
-
-/// Largest font size in `size-min..size-max` at which `make(size)` is at most
-/// `max-w` wide (`size-min` if none is).
-///
-/// - make (function): `size => content`
-/// - max-w (length): Width to fit
-/// - size-max (length): Preferred size
-/// - size-min (length): Floor size
-/// -> length
-#let fit-text-size(make, max-w, size-max, size-min, step: 0.5pt) = {
-  let s = size-max
-  while s > size-min and measure(make(s)).width > max-w { s -= step }
-  calc.max(s, size-min)
-}
 
 // ── Inside a wedge ──────────────────────────────────────────────────────
 

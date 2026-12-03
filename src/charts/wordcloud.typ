@@ -1,9 +1,8 @@
 // wordcloud.typ - Word cloud chart (spiral placement with collision detection)
 #import "../theme.typ": _resolve-ctx, get-color, _page-color
-#import "../util.typ": nonzero
+#import "../util.typ": nonzero, legible
 #import "../validate.typ": validate-wordcloud-data
 #import "../primitives/container.typ": chart-container
-#import "../primitives/polar-labels.typ": legible
 #import "../primitives/layout.typ": resolve-size
 
 // (the `color` parameter shadows the type inside the chart)

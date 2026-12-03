@@ -1,12 +1,12 @@
 // radar.typ - Radar/spider charts
 #import "../theme.typ": _resolve-ctx, get-color, _page-color
-#import "../util.typ": nonzero, format-label
+#import "../util.typ": nonzero, format-label, legible
 #import "../validate.typ": validate-series-data
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size
 #import "../primitives/polar.typ": polar-pt
 #import "../primitives/paths.typ": place-dot
-#import "../primitives/polar-labels.typ": legible, polar-fit-radius, polar-label-extent, place-outside-labels, wrap-label
+#import "../primitives/polar-labels.typ": polar-fit-radius, polar-label-extent, place-outside-labels, wrap-label
 #import "../primitives/radial.typ": side-legend, split-width
 
 /// Renders a radar (spider) chart for comparing series across multiple axes.

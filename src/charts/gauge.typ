@@ -6,9 +6,8 @@
 #import "../primitives/title.typ": draw-title
 #import "../primitives/polar.typ": place-wedge, place-arc-band, separator-stroke
 #import "../primitives/paths.typ": place-dot
-#import "../primitives/polar-labels.typ": fit-text-size
 #import "../primitives/radial.typ": title-for-size
-#import "../primitives/layout.typ": resolve-size
+#import "../primitives/layout.typ": resolve-size, fit-text-size
 
 // A theme with a background (a dark one) brings it behind these standalone
 // indicators, padded as a chart container pads a chart: their title and values

@@ -1,7 +1,6 @@
 // dashboard.typ - Dashboard layout primitives (card, compact-table, alert, badge, separator)
 #import "../theme.typ": _resolve-ctx, _is-dark, _shade, _page-color
-#import "../util.typ": contrast-text
-#import "../primitives/polar-labels.typ": legible
+#import "../util.typ": contrast-text, legible
 #import "../primitives/status.typ": status-colors
 
 /// Renders a themed card container with optional title and description.
