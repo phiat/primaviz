@@ -121,7 +121,7 @@ def split_top(text, sep):
 
 def top_level_find(text, needle):
     """Index of `needle` at bracket depth 0, or -1."""
-    for i, c, depth in scan(text, 0, False):
+    for i, _, depth in scan(text, 0, False):
         if depth == 0 and text.startswith(needle, i):
             return i
     return -1
@@ -137,6 +137,7 @@ def parse_signature(text, open_paren):
     for i, c, depth in scan(text, open_paren, True):
         if c == ")" and depth == 0:
             end = i
+    assert end is not None, "unbalanced parentheses in a signature"
     inner = strip_comments(text[open_paren + 1:end])
     params = []
     for piece in split_top(inner, ","):
