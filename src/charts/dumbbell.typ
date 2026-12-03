@@ -5,6 +5,7 @@
 #import "../primitives/container.typ": chart-container
 #import "../primitives/legend.typ": series-legend
 #import "../primitives/layout.typ": resolve-size, max-text-width
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/rows.typ": row-layout, row-y, end-reserves, end-label, row-value-size, value-str, linear-x-ticks, draw-x-axis, x-axis-extent, tick-label-width
 
 /// Renders a dumbbell chart showing range or before/after comparisons.
@@ -109,8 +110,8 @@
         let xe = val-to-x(ev)
 
         place(left + top, line(start: (xs, y), end: (xe, y), stroke: line-width + t.text-color-light))
-        place(left + top, dx: xs - dot-r, dy: y - dot-r, circle(radius: dot-r, fill: start-color, stroke: t.marker-stroke))
-        place(left + top, dx: xe - dot-r, dy: y - dot-r, circle(radius: dot-r, fill: end-color, stroke: t.marker-stroke))
+        place-dot(xs, y, dot-r, fill: start-color, stroke: t.marker-stroke)
+        place-dot(xe, y, dot-r, fill: end-color, stroke: t.marker-stroke)
 
         // Value labels sit on the outer side of each dot: the lower value to the
         // left, the higher to the right (equal values share one label)

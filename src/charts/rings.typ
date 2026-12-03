@@ -5,6 +5,7 @@
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size
 #import "../primitives/polar.typ": place-arc-band, polar-pt
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/radial.typ": split-width
 
 /// Concentric ring progress chart (fitness rings).
@@ -82,8 +83,7 @@
         if progress > 1 {
           // Second lap: the head rides over the first, so it needs an edge
           let (hx, hy) = polar-pt(cx, cy, r, -90 + calc.min(progress - 1, 1) * 360)
-          place(left + top, dx: hx - ring-width / 2, dy: hy - ring-width / 2,
-            circle(radius: ring-width / 2, fill: colors.at(i), stroke: 1pt + bg))
+          place-dot(hx, hy, ring-width / 2, fill: colors.at(i), stroke: 1pt + bg)
         }
       }
       #if show-labels {

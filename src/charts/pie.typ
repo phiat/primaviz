@@ -5,6 +5,7 @@
 #import "../validate.typ": validate-simple-data
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/polar.typ": place-wedge, separator-stroke
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/polar-labels.typ": label-ink, fit-wedge-label, place-centred, place-outside-labels, polar-label-extent
 #import "../primitives/radial.typ": legend-left, legend-room, side-legend, split-width
 
@@ -147,7 +148,7 @@
     #box(width: box-w, height: body-h)[
       // Wedges first, then every label on top
       #if values.all(v => v == 0) {
-        place(left + top, dx: cx - pie-r, dy: cy - pie-r, circle(radius: pie-r, stroke: t.grid-stroke))
+        place-dot(cx, cy, pie-r, stroke: t.grid-stroke)
       }
       #for s in slices {
         place-wedge(cx, cy, pie-r * r-hole, pie-r, s.start, s.start + s.span, get-color(t, s.i),

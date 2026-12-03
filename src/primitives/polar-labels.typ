@@ -15,6 +15,7 @@
 // All functions measure text, so call them from inside `context`.
 
 #import "polar.typ": polar-pt
+#import "paths.typ": place-dot
 #import "fonts.typ": spread-labels
 
 // ── Colour ──────────────────────────────────────────────────────────────
@@ -508,7 +509,7 @@
       place(left + top, line(start: (ax, ay), end: (tx - dx / len * 1.5pt, ty - dy / len * 1.5pt), stroke: leader-stroke))
       // A mark inside the chart, away from its edge, gets a dot to say where it starts
       if p.src != none {
-        place(left + top, dx: ax - 1pt, dy: ay - 1pt, circle(radius: 1pt, fill: stroke(leader-stroke).paint, stroke: none))
+        place-dot(ax, ay, 1pt, fill: stroke(leader-stroke).paint)
       }
     }
   }

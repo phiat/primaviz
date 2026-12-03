@@ -5,6 +5,7 @@
 #import "../validate.typ": validate-scatter-data, validate-multi-scatter-data, validate-bubble-data, validate-multi-bubble-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/legend.typ": draw-size-legend, series-legend
 
 // Both axes of an x-y chart. Small marks keep `inset` free at the ends of each
@@ -125,8 +126,7 @@
     show-ticks: show-ticks, show-minor-grid: show-minor-grid,
     p => {
       for pt in points {
-        place(left + top, dx: (p.px)(pt.at(0)) - point-size / 2, dy: (p.py)(pt.at(1)) - point-size / 2,
-          circle(radius: point-size / 2, fill: point-color, stroke: t.marker-stroke))
+        place-dot((p.px)(pt.at(0)), (p.py)(pt.at(1)), point-size / 2, fill: point-color, stroke: t.marker-stroke)
       }
     },
   )
@@ -175,8 +175,7 @@
     p => {
       for (si, s) in series.enumerate() {
         for pt in s.points {
-          place(left + top, dx: (p.px)(pt.at(0)) - point-size / 2, dy: (p.py)(pt.at(1)) - point-size / 2,
-            circle(radius: point-size / 2, fill: get-color(t, si), stroke: t.marker-stroke))
+          place-dot((p.px)(pt.at(0)), (p.py)(pt.at(1)), point-size / 2, fill: get-color(t, si), stroke: t.marker-stroke)
         }
       }
     },
@@ -246,8 +245,7 @@
       ))
 
       for b in computed {
-        place(left + top, dx: b.px - b.radius, dy: b.py - b.radius,
-          circle(radius: b.radius, fill: bubble-color.transparentize(40%), stroke: bubble-color + 1.5pt))
+        place-dot(b.px, b.py, b.radius, fill: bubble-color.transparentize(40%), stroke: bubble-color + 1.5pt)
       }
 
       // Labels: inside the bubble when they fit, otherwise beside it (with a leader
@@ -361,8 +359,7 @@
         let color = get-color(t, si)
         for pt in s.points {
           let rad = _bubble-radius(pt.at(2), size-min, size-range, r)
-          place(left + top, dx: (p.px)(pt.at(0)) - rad, dy: (p.py)(pt.at(1)) - rad,
-            circle(radius: rad, fill: color.transparentize(40%), stroke: color + 1.5pt))
+          place-dot((p.px)(pt.at(0)), (p.py)(pt.at(1)), rad, fill: color.transparentize(40%), stroke: color + 1.5pt)
         }
       }
     },

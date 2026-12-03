@@ -6,6 +6,7 @@
 #import "../primitives/legend.typ": draw-legend
 #import "../primitives/radial.typ": legend-room, side-legend, split-width
 #import "../primitives/layout.typ": resolve-size
+#import "../primitives/paths.typ": place-dot
 
 /// Renders a parliament (hemicycle) chart — a semicircle of dots showing seat distribution.
 ///
@@ -178,12 +179,7 @@
     #box(width: size, height: chart-height)[
       #for (i, pos) in dots.enumerate() {
         if i < dot-colors.len() {
-          place(
-            left + top,
-            dx: pos.at(0) - dot-r,
-            dy: pos.at(1) - dot-r,
-            circle(radius: dot-r, fill: dot-colors.at(i), stroke: none)
-          )
+          place-dot(pos.at(0), pos.at(1), dot-r, fill: dot-colors.at(i))
         }
       }
     ]

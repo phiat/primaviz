@@ -5,6 +5,7 @@
 #import "../primitives/container.typ": chart-container, container-inset
 #import "../primitives/title.typ": draw-title
 #import "../primitives/polar.typ": place-wedge, place-arc-band, separator-stroke
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/polar-labels.typ": label-ink, fit-text-size
 #import "../primitives/radial.typ": title-for-size
 #import "../primitives/layout.typ": resolve-size
@@ -117,8 +118,7 @@
       #place(left + top, line(start: (cx, cy),
         end: (cx + r * 0.85 * calc.cos(needle-angle), cy + r * 0.85 * calc.sin(needle-angle)),
         stroke: needle-color + calc.max(1pt, size * 0.016)))
-      #place(left + top, dx: cx - cap-r, dy: cy - cap-r,
-        circle(radius: cap-r, fill: needle-color, stroke: none))
+      #place-dot(cx, cy, cap-r, fill: needle-color)
 
       // Scale ends, centred under the band
       #for (v, sign) in ((min-val, -1), (max-val, 1)) {

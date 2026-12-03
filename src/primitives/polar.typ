@@ -4,6 +4,7 @@
 // polar-labels.typ, frame/legend sizing in radial.typ.
 
 #import "../theme.typ": _page-color
+#import "paths.typ": place-dot
 
 /// Returns an array of (x, y) points approximating an arc.
 ///
@@ -83,12 +84,10 @@
   if span < 0.01 or r-outer <= r-inner {
     none
   } else if span >= 359.99 and r-inner <= 0pt {
-    place(left + top, dx: cx - r-outer, dy: cy - r-outer,
-      circle(radius: r-outer, fill: fill, stroke: stroke))
+    place-dot(cx, cy, r-outer, fill: fill, stroke: stroke)
   } else if span >= 359.99 {
     let rm = (r-inner + r-outer) / 2
-    place(left + top, dx: cx - rm, dy: cy - rm,
-      circle(radius: rm, fill: none, stroke: (r-outer - r-inner) + fill))
+    place-dot(cx, cy, rm, stroke: (r-outer - r-inner) + fill)
   } else {
     let pts = if r-inner <= 0pt { pie-slice-points(cx, cy, r-outer, start-deg, end-deg) }
       else { annular-wedge-points(cx, cy, r-inner, r-outer, start-deg, end-deg) }
@@ -115,8 +114,7 @@
   if round and span > 0.01 and span < 359.99 {
     for deg in (start-deg, end-deg) {
       let (x, y) = polar-pt(cx, cy, r, deg)
-      place(left + top, dx: x - width / 2, dy: y - width / 2,
-        circle(radius: width / 2, fill: fill, stroke: none))
+      place-dot(x, y, width / 2, fill: fill)
     }
   }
 }

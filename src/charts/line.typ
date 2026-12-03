@@ -6,7 +6,7 @@
 #import "../primitives/axes.typ": value-axis, category-axis, fit-label-size, value-text
 #import "../primitives/legend.typ": series-legend
 #import "../primitives/layout.typ": resolve-size, pin
-#import "../primitives/paths.typ": round-stroke
+#import "../primitives/paths.typ": round-stroke, place-dot, marker-inset
 
 // Moving average of the y values over `smooth-radius` neighbours on each side. A radius
 // of 0 leaves every point where it is, so the curve through them interpolates the data.
@@ -90,11 +90,7 @@
 }
 
 // A marker on a series point.
-#let _dot(pt, size, fill, t) = place(left + top, dx: pt.at(0) - size / 2, dy: pt.at(1) - size / 2,
-  circle(radius: size / 2, fill: fill, stroke: t.marker-stroke))
-
-// Room a marker of `size` needs at the ends of an axis.
-#let _marker-inset(show-points, size, line-width) = (if show-points { size } else { line-width }) / 2 + 1pt
+#let _dot(pt, size, fill, t) = place-dot(pt.at(0), pt.at(1), size / 2, fill: fill, stroke: t.marker-stroke)
 
 /// Renders a single-series line chart.
 ///
@@ -169,7 +165,7 @@
   // The axis covers the error bars too
   let lo = calc.min(..values.enumerate().map(((i, v)) => v - if errs != none { errs.at(i).low } else { 0 }))
   let hi = calc.max(..values.enumerate().map(((i, v)) => v + if errs != none { errs.at(i).high } else { 0 }))
-  let inset = _marker-inset(show-points, point-size, line-width)
+  let inset = marker-inset(show-points, point-size, line-width)
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label, mode: "points", inset: inset),
@@ -263,7 +259,7 @@
   let (width, height) = resolve-size(width, height, size, n: data.labels.len(), theme: t)
   let (labels, series) = (data.labels, data.series)
   let all-values = series.map(s => s.values).flatten()
-  let inset = _marker-inset(show-points, point-size, line-width)
+  let inset = marker-inset(show-points, point-size, line-width)
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label, mode: "points", inset: inset),

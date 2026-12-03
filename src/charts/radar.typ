@@ -5,6 +5,7 @@
 #import "../primitives/container.typ": chart-container
 #import "../primitives/layout.typ": resolve-size
 #import "../primitives/polar.typ": polar-pt
+#import "../primitives/paths.typ": place-dot
 #import "../primitives/polar-labels.typ": legible, polar-fit-radius, polar-label-extent, place-outside-labels, wrap-label
 #import "../primitives/radial.typ": side-legend, split-width
 
@@ -116,8 +117,7 @@
         place(left + top, polygon(fill: color.transparentize(100% - fill-opacity),
           stroke: color + calc.max(0.4pt, size / 250), ..pts))
         for pt in pts {
-          place(left + top, dx: pt.at(0) - dot-r, dy: pt.at(1) - dot-r,
-            circle(radius: dot-r, fill: color, stroke: t.marker-stroke))
+          place-dot(pt.at(0), pt.at(1), dot-r, fill: color, stroke: t.marker-stroke)
         }
       }
 
