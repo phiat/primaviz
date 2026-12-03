@@ -1,6 +1,5 @@
 // axes.typ - Axis specs, tick selection, label policy and scales
 
-#import "../theme.typ": *
 #import "../util.typ": format-number, nice-ticks
 
 // ── Axis specs ──────────────────────────────────────────────────────────────

@@ -1,6 +1,5 @@
 // annotations.typ - Overlay annotations for cartesian charts
 
-#import "../theme.typ": *
 #import "fonts.typ": spread-labels
 
 // Whether two `(x, y, w, h)` boxes overlap.

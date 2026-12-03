@@ -1,7 +1,6 @@
 // sizing.typ - Sizing and grid layout utilities
 
-/// Golden ratio for aspect-ratio calculations
-#let _phi = 1.618
+#import "../theme.typ": _phi
 
 /// Resolves width and height to absolute lengths using the available region size.
 /// Call inside `layout(size => ...)`. Handles auto, ratio (100%), relative (100% - 5pt),

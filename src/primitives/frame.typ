@@ -13,7 +13,6 @@
 // measured offsets in every chart and theme. The grid, tick marks, tick labels
 // and the scale all read one resolved tick list.
 
-#import "../theme.typ": *
 #import "container.typ": chart-container, legend-gap
 #import "annotations.typ": draw-annotations, annotation-reserve
 #import "axes.typ": *

@@ -1,6 +1,5 @@
 // title.typ - Title rendering primitive
 
-#import "../theme.typ": *
 
 #let draw-title(title, theme, subtitle: none) = {
   if title == none and subtitle == none { return }

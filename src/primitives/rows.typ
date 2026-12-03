@@ -16,7 +16,6 @@
 // whose top-left is (0, 0), like the rest of the chart code. Functions that
 // measure text must be called inside `context`.
 
-#import "../theme.typ": *
 #import "../util.typ": nice-ticks, format-number
 #import "fonts.typ": text-width, max-text-width, fit-font-size, label-stride, thin-indices, fit-pitch, pin, place-centered
 #import "axes.typ": draw-axis-titles, measure-x-tick-height
