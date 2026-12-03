@@ -104,6 +104,38 @@ compile-demo name:
 diff-screenshots:
     @git diff --stat HEAD -- screenshots/ || echo "No screenshot changes"
 
+# Render the demos, the showcase and the stress tests to SVG (bundled fonts only) and
+# write one sha256 per page to OUT.sha256
+render-hashes out:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    rm -rf "{{out}}" && mkdir -p "{{out}}"
+    for f in examples/demo.typ examples/showcase.typ examples/demos/demo-*.typ tests/stress-*.typ; do
+        n=$(basename "$f" .typ); mkdir -p "{{out}}/$n"
+        typst compile --root . --ignore-system-fonts "$f" "{{out}}/$n/{0p}.svg"
+    done
+    (cd "{{out}}" && find . -name '*.svg' | LC_ALL=C sort | xargs sha256sum) > "{{out}}.sha256"
+    echo "$(wc -l < "{{out}}.sha256") pages hashed with $(typst --version)"
+
+# Check that every rendered page matches tests/render-baseline.sha256. A refactor that
+# keeps output identical passes; an intended change to a chart fails until `render-update`
+render-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ "$(typst --version)" != "$(cat tests/render-baseline.version)" ]; then
+        echo "note: baseline made with $(cat tests/render-baseline.version), running $(typst --version)"
+    fi
+    just --justfile "{{justfile()}}" render-hashes /tmp/primaviz-render
+    diff -u tests/render-baseline.sha256 /tmp/primaviz-render.sha256 && echo "render: all pages identical"
+
+# Store the current rendering as the baseline for render-check
+render-update:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    just --justfile "{{justfile()}}" render-hashes /tmp/primaviz-render
+    cp /tmp/primaviz-render.sha256 tests/render-baseline.sha256
+    typst --version > tests/render-baseline.version
+
 # Clean generated artifacts and stale temp screenshots
 clean:
     rm -f examples/*.pdf examples/demos/*.pdf tests/*.pdf
