@@ -1,5 +1,5 @@
 // violin.typ - Violin plot (distribution shape visualization)
-#import "../theme.typ": _resolve-with-grid, get-color
+#import "../theme.typ": _resolve-with-grid, get-color, _page-color
 #import "../util.typ": nonzero
 #import "../validate.typ": validate-violin-data
 #import "../primitives/frame.typ": cartesian-frame
@@ -123,7 +123,7 @@
           place(left + top, dx: cx - bar-w / 2, dy: y-q3,
             rect(width: bar-w, height: y-q1 - y-q3, fill: t.text-color, stroke: none))
           place(left + top, dx: cx - bar-w * 1.1, dy: y-med - bar-w * 1.1,
-            circle(radius: bar-w * 1.1, fill: if t.background != none { t.background } else { white }, stroke: none))
+            circle(radius: bar-w * 1.1, fill: _page-color(t), stroke: none))
         }
       }
     },

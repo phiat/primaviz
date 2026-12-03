@@ -1,5 +1,5 @@
 // dashboard.typ - Dashboard layout primitives (card, compact-table, alert, badge, separator)
-#import "../theme.typ": _resolve-ctx, _is-dark, _shade
+#import "../theme.typ": _resolve-ctx, _is-dark, _shade, _page-color
 #import "../primitives/polar-labels.typ": label-ink, legible
 #import "../primitives/status.typ": status-colors
 
@@ -13,7 +13,7 @@
 /// -> content
 #let card(title: none, desc: none, width: 100%, theme: none, body) = context {
   let t = _resolve-ctx(theme)
-  let fill = if t.background != none { t.background } else { white }
+  let fill = _page-color(t)
   let stroke = if t.border != none { t.border } else { 0.75pt + t.text-color-light }
   let muted = t.text-color-light
 
@@ -52,7 +52,7 @@
 /// -> content
 #let compact-table(headers, rows, highlight-col: none, col-widths: none, theme: none) = context {
   let t = _resolve-ctx(theme)
-  let fill = if t.background != none { t.background } else { white }
+  let fill = _page-color(t)
   let alt-fill = if t.background != none { _shade(t, 5%) } else { t.text-color-light.transparentize(90%) }
   let header-fill = t.palette.at(1, default: t.palette.at(0))
   let rule = if t.border != none { t.border } else { 0.4pt + t.text-color-light }
@@ -135,7 +135,7 @@
   let secondary = pal.at(1, default: gray)
   let destructive = pal.at(2, default: red)
   let success = if pal.len() > 3 { pal.at(3) } else { primary }
-  let fill-bg = if t.background != none { t.background } else { white }
+  let fill-bg = _page-color(t)
 
   // Text on a coloured badge is whichever colour reads on it
   let styles = (

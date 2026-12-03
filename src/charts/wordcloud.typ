@@ -1,5 +1,5 @@
 // wordcloud.typ - Word cloud chart (spiral placement with collision detection)
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-ctx, get-color, _page-color
 #import "../util.typ": nonzero
 #import "../validate.typ": validate-wordcloud-data
 #import "../primitives/container.typ": chart-container
@@ -68,7 +68,7 @@
   // Font weight alternation for visual variety
   let font-weights = ("bold", "regular", "bold", "medium", "regular")
 
-  let bg = if t.background != none { t.background } else { white }
+  let bg = _page-color(t)
   let inner-w = width - 2 * padding
   let inner-h = height - 2 * padding
 

@@ -1,5 +1,5 @@
 // metric.typ - Dashboard KPI tiles with big number, label, delta, and optional sparkline
-#import "../theme.typ": _resolve-ctx
+#import "../theme.typ": _resolve-ctx, _page-color
 #import "../util.typ": format-number, format-label, format-percent
 #import "../primitives/layout.typ": resolve-size
 #import "../primitives/polar-labels.typ": fit-text-size, legible
@@ -53,7 +53,7 @@
   let t = _resolve-ctx(theme)
   set text(size: 11pt)  // sized by the theme, not the document font
   let width = resolve-size(width, 0pt, size, container: false).width
-  let card-fill = if t.background != none { t.background } else { white }
+  let card-fill = _page-color(t)
   let status = status-colors(t)
 
   let display-value = _display-value(value, format, suffix, t)

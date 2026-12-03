@@ -234,6 +234,10 @@
 /// -> dictionary
 #let _resolve-with-grid(user-theme, show-grid) = _resolve-ctx(user-theme, overrides: if show-grid != auto { (show-grid: show-grid) } else { none })
 
+// The colour of the surface a chart draws on: the theme's `background`, or white when
+// it has none.
+#let _page-color(theme) = if theme.background != none { theme.background } else { white }
+
 // Whether a theme draws on a dark surface. Judged by perceived lightness,
 // not by `background` merely being set: a custom white background is light.
 #let _is-dark(theme) = (

@@ -1,5 +1,5 @@
 // rings.typ - Donut progress / fitness rings chart (Apple Watch style)
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-ctx, get-color, _page-color
 #import "../util.typ": nonzero, format-percent, format-label
 #import "../validate.typ": validate-ring-data
 #import "../primitives/container.typ": chart-container
@@ -37,7 +37,7 @@
   let size = resolve-size(size, size, avail).width
   let n = entries.len()
   let colors = array.range(n).map(i => get-color(t, i))
-  let bg = if t.background != none { t.background } else { white }
+  let bg = _page-color(t)
   let pct(e) = format-percent(e.value / nonzero(e.max) * 100, t, digits: 0)
 
   // Label column: swatch, name, and value / max under it

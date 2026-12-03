@@ -1,5 +1,5 @@
 // radar.typ - Radar/spider charts
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-ctx, get-color, _page-color
 #import "../util.typ": nonzero, format-label
 #import "../validate.typ": validate-series-data
 #import "../primitives/container.typ": chart-container
@@ -46,7 +46,7 @@
 
   let all-values = series.map(s => s.values).flatten()
   let max-val = nonzero(if axis-max-value == none { calc.max(..all-values) } else { axis-max-value })
-  let bg = if t.background != none { t.background } else { white }
+  let bg = _page-color(t)
 
   // Legend column (several series only); the chart shrinks first if narrow
   let lg = side-legend(series.map(s => s.name), t,
