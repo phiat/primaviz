@@ -95,8 +95,8 @@
 /// Renders a single-series line chart.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - show-points (bool): Draw data point markers
 /// - show-values (bool): Display value labels at data points
@@ -215,9 +215,10 @@
 /// Renders a multi-series line chart with a shared axis.
 ///
 /// - data (dictionary): Dict with `labels` and `series` (each with `name` and `values`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-points (bool): Draw data point markers
 /// - show-legend (bool): Show series legend
 /// - line-interpolation (str): "linear", "smooth", or "catmull-rom". Smooth and catmull-rom
@@ -239,6 +240,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-points: true,
   show-legend: true,
   line-width: auto,
@@ -264,7 +266,7 @@
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label, mode: "points", inset: inset),
     y: value-axis(calc.min(..all-values), calc.max(..all-values), title: y-label, inset: inset),
-    title: title, extra-legend-separation: extra-legend-separation, annotations: annotations,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation, annotations: annotations,
     legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend, swatch-type: "line"),
     p => {
       let (px, py) = (p.px, p.py)

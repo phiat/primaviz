@@ -21,6 +21,7 @@
 /// - size (length): Diameter of the outer ring
 /// - arc-width (length): Thickness of the outer entity arcs
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-labels (bool): Display entity name labels outside the arcs
 /// - gap (int, float): Degrees of gap between adjacent entity arcs
 /// - theme (none, dictionary): Theme overrides
@@ -30,6 +31,7 @@
   size: 300pt,
   arc-width: 15pt,
   title: none,
+  subtitle: none,
   show-labels: true,
   gap: 2,
   theme: none,
@@ -51,7 +53,7 @@
 
   // Nothing to draw if all flows are zero
   if grand-total == 0 {
-    return align(center, chart-container(size, size, title, t)[
+    return align(center, chart-container(size, size, title, t, subtitle: subtitle)[
       #box(width: size, height: size)[
         #place(center + horizon, text(size: t.axis-label-size, fill: t.text-color-light)[No flow data])
       ]
@@ -117,7 +119,7 @@
     (..arc-points(cx, cy, inner-r, c.src.at(0), c.dst.at(1), steps: 14),
      ..curve(c.dst.at(1), c.src.at(0), via: polar-pt(cx, cy, inner-r * 0.3, mid)))
   }
-  align(center, chart-container(size, size, title, t)[
+  align(center, chart-container(size, size, title, t, subtitle: subtitle)[
     #box(width: size, height: size)[
       // Chords, largest first, behind the arcs: translucent tints of their
       // source colour, so crossings stay readable and no outline is needed

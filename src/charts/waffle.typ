@@ -20,6 +20,7 @@
 /// - gap (length): Spacing between squares
 /// - rounded (bool): Whether squares have rounded corners
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Name the categories and show their colors: in a column beside the
 ///   grid, each name level with its own band of squares, when that fits (at most 40% of the
 ///   room); otherwise in a legend
@@ -35,6 +36,7 @@
   gap: 2pt,
   rounded: true,
   title: none,
+  subtitle: none,
   show-legend: true,
   show-values: true,
   theme: none,
@@ -152,7 +154,7 @@
     })
     let ys = spread-labels(centres, sizes: lh, lo: 0pt, hi: grid-height, priority: cell-counts)
     let body-w = grid-width + legend-gap + direct-w
-    align(center, chart-container(body-w, grid-height, title, wt, extra-legend-separation: extra-legend-separation)[
+    align(center, chart-container(body-w, grid-height, title, wt, extra-legend-separation: extra-legend-separation, subtitle: subtitle)[
       #box(width: body-w, height: grid-height)[
         #place(left + top, cells)
         #for k in range(n) {
@@ -165,7 +167,7 @@
     ])
   } else {
     let legend-content = if show-legend and n > 0 { draw-legend-vertical(legend-entries, wt, width: legend-w) } else { none }
-    align(center, chart-container(size, grid-height, title, wt, legend: legend-content, legend-width: legend-w, extra-legend-separation: extra-legend-separation)[
+    align(center, chart-container(size, grid-height, title, wt, legend: legend-content, legend-width: legend-w, extra-legend-separation: extra-legend-separation, subtitle: subtitle)[
       #box(width: size, height: grid-height)[
         #align(center + top)[#cells]
       ]

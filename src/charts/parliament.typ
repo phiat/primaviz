@@ -22,6 +22,7 @@
 /// - gap (length): Gap between dots
 /// - fill-order (str): How parties take the seats. `"angular"` (default): one wedge per party, left to right. `"rows"`: along the concentric rows from the innermost to the outermost (the layout before wedges became the default), which gives one band per party
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show the party legend (where the theme's `legend-position` puts it)
 /// - theme (none, dictionary): Theme overrides
 /// -> content
@@ -32,6 +33,7 @@
   gap: 1pt,
   fill-order: "angular",
   title: none,
+  subtitle: none,
   show-legend: true,
   theme: none,
 ) = context {
@@ -175,7 +177,7 @@
   } else { (legend: none, width: 0pt, theme: t) }
 
   align(center, chart-container(size, chart-height, title, lg.theme,
-    legend: lg.legend, legend-width: lg.width)[
+    legend: lg.legend, legend-width: lg.width, subtitle: subtitle)[
     #box(width: size, height: chart-height)[
       #for (i, pos) in dots.enumerate() {
         if i < dot-colors.len() {

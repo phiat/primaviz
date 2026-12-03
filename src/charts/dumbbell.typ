@@ -16,9 +16,10 @@
 ///
 /// - data (dictionary): Must contain `labels`, `start-values`, `end-values`,
 ///   and optionally `start-label` and `end-label`.
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - dot-size (auto, length): Diameter of endpoint dots; `auto` scales with the theme's `base-size` (1.25x, 10pt in the default theme)
 /// - line-width (auto, length): Stroke width of connecting lines; `auto` uses the theme's `stroke-thick`
 /// - show-values (bool): Display numeric values next to dots
@@ -30,6 +31,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   dot-size: auto,
   line-width: auto,
   show-values: false,
@@ -92,7 +94,7 @@
     (..t, legend-swatch-size: dot-d), width, swatch-type: "circle",
   )
 
-  chart-container(width, height, title, t, legend: legend-content, extra-legend-separation: extra-legend-separation)[
+  chart-container(width, height, title, t, legend: legend-content, extra-legend-separation: extra-legend-separation, subtitle: subtitle)[
     #box(width: width, height: height)[
       // Light row guides carry the eye from label to dots
       #for i in range(n) {

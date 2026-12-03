@@ -49,6 +49,10 @@ screenshots:
     optipng -o2 -quiet screenshots/demo/*.png screenshots/showcase/*.png || echo "optipng not found, skipping optimization"
     echo "Generated $(ls screenshots/demo/*.png screenshots/showcase/*.png | wc -l) screenshots"
 
+# Check that the doc comments of the public chart functions match their signatures (names and types)
+check-docs:
+    python3 scripts/check-docs.py
+
 # Compile demo + demos + showcase + tests (full CI check)
 check: demo demos showcase test
     @echo "All compilations passed"

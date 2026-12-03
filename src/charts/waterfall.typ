@@ -11,9 +11,10 @@
 /// Renders a waterfall (bridge) chart showing cumulative effect of positive and negative values.
 ///
 /// - data (dictionary, array): Label-value pairs; optionally include a `types` array with `"total"`, `"pos"`, or `"neg"` per bar
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display value labels above bars
 /// - show-connectors (bool): Draw connector lines between bars
 /// - bar-width (float): Bar width as fraction of slot (0 to 1)
@@ -32,6 +33,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-values: true,
   show-connectors: true,
   bar-width: 0.5,
@@ -83,7 +85,7 @@
     x: category-axis(labels, title: x-label),
     y: value-axis(calc.min(..all-points), calc.max(..all-points), title: y-label),
     baseline: (y: 0), annotations: annotations,
-    title: title, extra-legend-separation: extra-legend-separation,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
     legend: if show-legend {
       draw-legend(((name: "Increase", color: pos-color), (name: "Decrease", color: neg-color), (name: "Total", color: tot-color)), t)
     },

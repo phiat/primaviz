@@ -17,8 +17,9 @@
 ///
 /// - data (dictionary): Dict with `labels` (axis names) and `series` (each with `name` and `values`)
 /// - size (length): Diameter of the radar chart
-/// - axis-max-value (none, number): Fixed maximum for every axis; `none` uses the largest data value
+/// - axis-max-value (none, int, float): Fixed maximum for every axis; `none` uses the largest data value
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show series legend
 /// - show-value-labels (bool): Display scale values and data point labels
 /// - fill-opacity (ratio): Opacity of the filled data area
@@ -30,6 +31,7 @@
   size: 200pt,
   axis-max-value: none,
   title: none,
+  subtitle: none,
   show-legend: true,
   show-value-labels: true,
   fill-opacity: 15%,
@@ -99,7 +101,7 @@
   }
 
   align(center, chart-container(size, box-h, title, lg.theme,
-    legend: lg.legend, legend-width: lg.width, extra-legend-separation: extra-legend-separation)[
+    legend: lg.legend, legend-width: lg.width, extra-legend-separation: extra-legend-separation, subtitle: subtitle)[
     #box(width: size, height: box-h)[
       // Grid rings
       #for level in array.range(1, 5) {

@@ -20,9 +20,10 @@
 /// stages left unlabelled, spread evenly with the first and last kept.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display numeric values on segments
 /// - show-percentages (bool): Display conversion percentages relative to the first stage
 /// - gap (auto, length): Vertical gap between segments; `auto` scales with the theme's `base-size` (0.375x, 3pt in the default theme)
@@ -34,6 +35,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-values: true,
   show-percentages: true,
   gap: auto,
@@ -192,7 +194,7 @@
   let desc = 0.3 * st.size
   let out-ys = spread-labels(outs.map(mid-y), sizes: h-out, gap: desc, min-gap: desc, lo: 0pt, hi: height)
 
-  chart-container(width, height, title, t)[
+  chart-container(width, height, title, t, subtitle: subtitle)[
     #box(width: width, height: height)[
       #for (i, val) in values.enumerate() {
         let y-top = i * pitch

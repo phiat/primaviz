@@ -16,6 +16,7 @@
 /// - entries (array): Array of dicts with `name`, `value`, and `max`
 /// - size (length): Outer diameter of the ring stack
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - ring-width (length): Stroke thickness of each ring
 /// - gap (length): Gap between concentric rings
 /// - show-labels (bool): Display entry names beside the rings
@@ -26,6 +27,7 @@
   entries,          // Array of dicts: ((name: "Move", value: 75, max: 100), ...)
   size: 150pt,
   title: none,
+  subtitle: none,
   ring-width: 12pt,
   gap: 4pt,
   show-labels: true,
@@ -70,7 +72,7 @@
   let body-h = calc.max(size, label-h)
   let (cx, cy) = (size / 2, body-h / 2)
 
-  align(center, chart-container(total-w, body-h, title, t)[
+  align(center, chart-container(total-w, body-h, title, t, subtitle: subtitle)[
     #box(width: total-w, height: body-h)[
       #for (i, e) in entries.enumerate() {
         let r = size / 2 - ring-width / 2 - i * (ring-width + gap)

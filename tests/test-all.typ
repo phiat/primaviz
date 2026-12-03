@@ -62,3 +62,5 @@
 #include "test-seed-override.typ"
 #pagebreak()
 #include "test-scaling-visual.typ"
+#pagebreak()
+#include "test-subtitles.typ"

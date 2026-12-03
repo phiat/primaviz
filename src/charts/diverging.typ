@@ -19,9 +19,10 @@
 ///   - `right-values` (array): Numeric values for the right side
 ///   - `left-label` (string, optional): Name of the left side
 ///   - `right-label` (string, optional): Name of the right side
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display value labels at bar ends
 /// - bar-height (auto, float): Bar thickness as fraction of slot (0 to 1), auto = 0.6
 /// - x-label (none, content): X-axis title
@@ -33,6 +34,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   show-values: true,
   bar-height: auto,
   x-label: none,
@@ -102,7 +104,7 @@
     if tk.value > 0 { ticks.push((x: 2 * cx - tk.x, label: tk.label, value: -tk.value, k: k)) }
   }
 
-  chart-container(width, height, title, t, extra-legend-separation: extra-legend-separation)[
+  chart-container(width, height, title, t, extra-legend-separation: extra-legend-separation, subtitle: subtitle)[
     #box(width: width, height: height)[
       #draw-x-axis(ticks, lay.y1, t, x0: x0, x1: x1, grid-top: lay.y0, title: x-label)
       #place(left + top, line(start: (cx, lay.y0), end: (cx, lay.y1), stroke: t.axis-stroke))

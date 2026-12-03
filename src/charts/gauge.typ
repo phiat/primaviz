@@ -36,6 +36,7 @@
 /// - max-val (int, float): Maximum scale value
 /// - size (length): Diameter of the gauge
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - label (none, content): Descriptive label below the value
 /// - show-value (bool): Display the numeric value in the center
 /// - segments (none, array): Array of `(threshold, color)` pairs for colored arc segments
@@ -48,6 +49,7 @@
   max-val: 100,
   size: 150pt,
   title: none,
+  subtitle: none,
   label: none,
   show-value: true,
   segments: none,
@@ -86,7 +88,7 @@
   let total-h = cy + below
 
   let ts = title-for-size(t, size)
-  chart-container(size, total-h, title, ts)[
+  chart-container(size, total-h, title, ts, subtitle: subtitle)[
     #box(width: size, height: total-h)[
       // The dial: a flat track, then either the bands or the filled value
       #place-wedge(cx, cy, hole, r, -180, 0, _track(t, auto))
@@ -150,7 +152,7 @@
 /// - title (none, content): Optional label above the bar
 /// - show-value (bool): Display percentage text on the bar
 /// - color (none, color): Override fill color
-/// - background (color): Track background color
+/// - background (auto, color): Track background color; `auto` shades the theme's background (`luma(230)` when the theme has none)
 /// - rounded (bool): Use rounded ends
 /// - theme (none, dictionary): Theme overrides
 /// -> content
@@ -212,7 +214,7 @@
 /// - show-value (bool): Display percentage text in the center
 /// - stroke-width (length): Thickness of the ring stroke
 /// - color (none, color): Override ring color
-/// - background (color): Track background color
+/// - background (auto, color): Track background color; `auto` shades the theme's background (`luma(230)` when the theme has none)
 /// - theme (none, dictionary): Theme overrides
 /// -> content
 #let circular-progress(
@@ -261,10 +263,11 @@
 /// - width (length): Overall width
 /// - bar-height (length): Height of each bar
 /// - title (none, content): Optional title above the bars
+/// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display numeric values beside bars
 /// - max-val (auto, int, float): Maximum scale value; `auto` uses the data maximum
 /// - color (none, auto, color): Fill of the bars. `none` (default): the theme's first colour for every bar, the labels say which is which. A colour: that colour. `auto`: the next palette colour for each bar
-/// - background (color): Track background color
+/// - background (auto, color): Track background color; `auto` shades the theme's background (`luma(230)` when the theme has none)
 /// - theme (none, dictionary): Theme overrides
 /// -> content
 #let progress-bars(
@@ -272,6 +275,7 @@
   width: 250pt,
   bar-height: 16pt,
   title: none,
+  subtitle: none,
   show-values: true,
   max-val: auto,
   color: none,
@@ -295,7 +299,7 @@
     calc.max(..labels.map(l => measure(text(size: t.value-label-size)[#l]).width)))
 
   _backed(t, box(width: width)[
-    #draw-title(title, t)
+    #draw-title(title, t, subtitle: subtitle)
     #grid(
       columns: if show-values { (name-w, 1fr, auto) } else { (name-w, 1fr) },
       column-gutter: 6pt,

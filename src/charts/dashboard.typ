@@ -7,7 +7,7 @@
 ///
 /// - title (none, content, str): Optional card title
 /// - desc (none, content, str): Optional description shown beside the title
-/// - width (length): Card width
+/// - width (length, ratio, relative): Card width
 /// - theme (none, dictionary): Theme overrides
 /// - body (content): Card body content
 /// -> content

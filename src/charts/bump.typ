@@ -19,9 +19,10 @@
 ///
 /// - data (dictionary): Dict with `labels` (time periods) and `series`
 ///   (each with `name` and `values` representing rankings per period)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
+/// - subtitle (none, content): Optional subtitle below the title
 /// - dot-size (length): Diameter of point markers at each period
 /// - line-width (auto, length): Stroke width of ranking lines; `auto` uses the theme's `stroke-heavy`
 /// - show-labels (bool): Show series name labels at start and end of lines
@@ -34,6 +35,7 @@
   width: auto,
   height: auto,
   title: none,
+  subtitle: none,
   dot-size: 5pt,
   line-width: auto,
   show-labels: true,
@@ -73,7 +75,7 @@
     x: category-axis(labels, mode: "points", inset: marker + 2pt),
     y: value-axis(rank-axis.min, rank-axis.max, ticks: rank-axis, inset: inset-y, labelled: not show-labels),
     axis-lines: (x: false, y: false),
-    title: title, extra-legend-separation: extra-legend-separation,
+    title: title, subtitle: subtitle, extra-legend-separation: extra-legend-separation,
     legend: series-legend(series.map(s => s.name), t, width, show-legend: show-legend and not show-labels, swatch-type: "line"),
     reserve: (left: calc.max(0pt, name-room - marker - 2pt), right: calc.max(0pt, name-room - marker - 2pt)),
     p => {
