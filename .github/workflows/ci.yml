@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: typst-community/setup-typst@v4
         with:
-          version: v0.13.0
+          typst-version: 0.13.0
       - uses: extractions/setup-just@v2
       - name: Check the installed Typst version
         run: |
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: typst-community/setup-typst@v4
         with:
-          version: v0.15.1
+          typst-version: 0.15.1
       - uses: extractions/setup-just@v2
       - name: Check the installed Typst version
         run: |
