@@ -5,7 +5,7 @@
 
 #import "../theme.typ": get-color
 #import "legend.typ": draw-legend-vertical
-#import "container.typ": container-inset
+#import "container.typ": container-inset, legend-gap
 
 /// A vertical legend sized to its entries, placed beside the chart by
 /// `chart-container`. Returns `(legend, width, height, theme)`: pass `legend`
@@ -78,7 +78,7 @@
 /// -> auto, length
 #let legend-room(size, avail-w, theme, margin: 40pt) = {
   if type(avail-w) != length or avail-w <= 0pt or avail-w > 4000pt { auto }
-  else { calc.max(0pt, avail-w - 2 * theme.at("container-inset", default: container-inset) - 0.7 * size - margin - 10pt) }
+  else { calc.max(0pt, avail-w - 2 * theme.at("container-inset", default: container-inset) - 0.7 * size - margin - legend-gap) }
 }
 
 /// What is left of the container's width for a side legend once the chart
@@ -92,7 +92,7 @@
 /// -> auto, length
 #let legend-left(body-w, avail-w, theme) = {
   if type(avail-w) != length or avail-w <= 0pt or avail-w > 4000pt { auto }
-  else { calc.max(0pt, avail-w - 2 * theme.at("container-inset", default: container-inset) - body-w - 10pt) }
+  else { calc.max(0pt, avail-w - 2 * theme.at("container-inset", default: container-inset) - body-w - legend-gap) }
 }
 
 /// Splits the available width between a chart and what sits beside it

@@ -2,7 +2,7 @@
 #import "../theme.typ": _resolve-ctx, get-color
 #import "../util.typ": normalize-data, format-label
 #import "../validate.typ": validate-simple-data
-#import "../primitives/container.typ": chart-container
+#import "../primitives/container.typ": chart-container, legend-gap
 #import "../primitives/legend.typ": draw-legend
 #import "../primitives/radial.typ": legend-room, side-legend, split-width
 #import "../primitives/layout.typ": resolve-size
@@ -61,7 +61,7 @@
   let side-lg = if legend-on and beside {
     side-legend(entries, t, position: lp, max-height: size * 0.65, max-total: legend-room(size, avail.width, t, margin: 0pt))
   } else { none }
-  let size = if side-lg != none { split-width(size, 10pt + side-lg.width, avail.width, t).first() } else { size }
+  let size = if side-lg != none { split-width(size, legend-gap + side-lg.width, avail.width, t).first() } else { size }
 
   let radius = size / 2
   let dot-r = dot-size / 2

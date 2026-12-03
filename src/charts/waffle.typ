@@ -2,7 +2,7 @@
 #import "../theme.typ": _resolve-ctx, get-color
 #import "../util.typ": normalize-data, nonzero, format-percent
 #import "../validate.typ": validate-simple-data
-#import "../primitives/container.typ": chart-container
+#import "../primitives/container.typ": chart-container, legend-gap
 #import "../primitives/legend.typ": draw-legend-vertical
 #import "../primitives/layout.typ": resolve-size, max-text-width, text-height, spread-labels, place-centered
 
@@ -75,7 +75,7 @@
   } else { 0pt }
 
   // Shrink the grid if grid + labels + container padding exceed the room
-  let legend-overhead = if direct { direct-w + 10pt } else if show-legend { legend-w + 10pt } else { 0pt }
+  let legend-overhead = if direct { direct-w + legend-gap } else if show-legend { legend-w + legend-gap } else { 0pt }
   let pad2 = 2 * t.container-inset
   if avail-w != none and size + legend-overhead + pad2 > avail-w {
     size = calc.max(20pt, avail-w - legend-overhead - pad2)
@@ -151,13 +151,13 @@
       ((top-row + bot-row + 1) / 2) * pitch - gap / 2
     })
     let ys = spread-labels(centres, sizes: lh, lo: 0pt, hi: grid-height, priority: cell-counts)
-    let body-w = grid-width + 10pt + direct-w
+    let body-w = grid-width + legend-gap + direct-w
     align(center, chart-container(body-w, grid-height, title, wt, extra-legend-separation: extra-legend-separation)[
       #box(width: body-w, height: grid-height)[
         #place(left + top, cells)
         #for k in range(n) {
           let pct = format-percent(percentages.at(k), t)
-          if ys.at(k) != none { place-centered(grid-width + 10pt, ys.at(k), grid(columns: (auto, auto), column-gutter: 4pt, align: horizon,
+          if ys.at(k) != none { place-centered(grid-width + legend-gap, ys.at(k), grid(columns: (auto, auto), column-gutter: 4pt, align: horizon,
             rect(width: sw, height: sw, fill: get-color(t, k), radius: 1pt),
             text(size: lsz, fill: t.text-color)[#labels.at(k)#if show-values [ #text(fill: t.text-color-light)[#pct]]])) }
         }

@@ -3,7 +3,7 @@
 #import "../util.typ": normalize-data, nonzero, format-percent, contrast-text
 #import "../primitives/layout.typ": resolve-size
 #import "../validate.typ": validate-simple-data
-#import "../primitives/container.typ": chart-container, container-inset
+#import "../primitives/container.typ": chart-container, container-inset, legend-gap
 #import "../primitives/polar.typ": place-wedge, separator-stroke
 #import "../primitives/paths.typ": place-dot
 #import "../primitives/polar-labels.typ": fit-wedge-label, place-centred, place-outside-labels, polar-label-extent
@@ -72,12 +72,12 @@
   let legend-on = show-legend and t.legend-position != "none"
   // (dozens of entries flow into columns instead of one column taller than the pie)
   let lg = side-legend(legend-entries, t, enabled: legend-on, max-height: size * 1.3, max-total: legend-room(size, avail.width, t))
-  let legend-side = if lg.legend != none { 10pt + lg.width } else { 0pt }
+  let legend-side = if lg.legend != none { legend-gap + lg.width } else { 0pt }
   let (size, side) = split-width(size, legend-side, avail.width, t)
   let lg-widths = (:)
   if side != legend-side {
-    lg-widths = (min-width: side - 10pt, max-width: side - 10pt)
-    lg = side-legend(legend-entries, t, enabled: legend-on, ..lg-widths, max-height: size * 1.3, max-total: side - 10pt)
+    lg-widths = (min-width: side - legend-gap, max-width: side - legend-gap)
+    lg = side-legend(legend-entries, t, enabled: legend-on, ..lg-widths, max-height: size * 1.3, max-total: side - legend-gap)
   }
 
   // Percentage labels: inside the slice when they fit, outside when not
@@ -135,7 +135,7 @@
   let (box-w, box-h) = (size + 2 * pl.mx, size + pl.my-top + pl.my-bot)
   // A legend flowed into columns before the labels were known: fewer columns
   // if the chart and its labels left less room than that
-  if lg.cols > 1 and box-w + 10pt + lg.width > avail.width - 2 * t.at("container-inset", default: container-inset) {
+  if lg.cols > 1 and box-w + legend-gap + lg.width > avail.width - 2 * t.at("container-inset", default: container-inset) {
     lg = side-legend(legend-entries, t, enabled: legend-on, ..lg-widths, max-height: size * 1.3, max-total: legend-left(box-w, avail.width, t))
   }
   let (cx, cy) = (box-w / 2, pl.my-top + size / 2)

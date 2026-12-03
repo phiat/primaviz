@@ -2,7 +2,7 @@
 #import "../theme.typ": _resolve-ctx, get-color, _page-color
 #import "../util.typ": nonzero, format-label, legible
 #import "../validate.typ": validate-series-data
-#import "../primitives/container.typ": chart-container
+#import "../primitives/container.typ": chart-container, legend-gap
 #import "../primitives/layout.typ": resolve-size
 #import "../primitives/polar.typ": polar-pt
 #import "../primitives/paths.typ": place-dot
@@ -52,7 +52,7 @@
   // Legend column (several series only); the chart shrinks first if narrow
   let lg = side-legend(series.map(s => s.name), t,
     enabled: show-legend and t.legend-position != "none" and series.len() > 1, max-width: 120pt)
-  let legend-side = if lg.legend != none { 10pt + lg.width + extra-legend-separation } else { 0pt }
+  let legend-side = if lg.legend != none { legend-gap + lg.width + extra-legend-separation } else { 0pt }
   let (size, _) = split-width(size, legend-side, avail.width, t)
   let (cx, cy) = (size / 2, size / 2)
 
