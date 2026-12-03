@@ -410,6 +410,91 @@ math, markup, or both:
 )
 ```
 
+## Data Helpers
+
+The functions below are exported with the charts. The loaders reshape parsed JSON into the formats above. `sort-data`, `top-n`, `aggregate` and `percent-of-total` change a data dictionary before it goes to a chart.
+
+### Loading JSON
+
+Each loader takes the value that `json()` returns and gives back the dictionary a chart takes. Data that already has the target keys is returned as it is. A value that is neither a dictionary nor an array stops the compile with an error that names the loader.
+
+| Loader | Result | Input |
+|---|---|---|
+| `load-simple` | `(labels, values)` | a dictionary of `label: value` pairs; an array of `(label, value)` pairs; an array of dictionaries with `label` (or `name`, `key`) and `value` (or `val`); an array of numbers, labelled `"0"`, `"1"`, ... |
+| `load-series` | `(labels, series)` | a dictionary of dictionaries (outer keys are the labels, inner keys the series names); an array of dictionaries, where `label-key:` names the field with the label (default: the first text field) |
+| `load-scatter` | `(x, y)` | an array of dictionaries with `x`, `y` and an optional `label` or `name`; an array of `(x, y)` or `(x, y, label)` arrays |
+| `load-bubble` | `(x, y, size)` | an array of dictionaries with `x`, `y`, `size` and an optional `label` or `name`; an array of `(x, y, size)` or `(x, y, size, label)` arrays |
+| `load-hierarchy` | `(name, value, children)` | a nested dictionary with a `name`; a flat array of dictionaries with `name`, `value` and `parent` (the name of the parent, or `none` for a root) |
+
+`load-scatter` and `load-bubble` add a `labels` array when the input has labels. `bubble-chart` takes it as `labels:`. `load-hierarchy` gives the tree that `sunburst-chart` takes. A flat array with several roots gets a root named `"root"` that holds their summed value.
+
+```typst
+// JSON object {"Jan": 300, "Feb": 303}
+#let monthly = load-simple(("Jan": 300, "Feb": 303))
+// (labels: ("Jan", "Feb"), values: (300, 303))
+#bar-chart(monthly)
+
+// JSON object {"Q1": {"A": 10, "B": 20}, "Q2": {"A": 15, "B": 25}}
+#let quarters = load-series(("Q1": ("A": 10, "B": 20), "Q2": ("A": 15, "B": 25)))
+// (labels: ("Q1", "Q2"), series: ((name: "A", values: (10, 15)), (name: "B", values: (20, 25))))
+#multi-line-chart(quarters)
+
+// JSON array of {"x", "y", "label"} objects
+#let points = load-scatter(((x: 1, y: 2, label: "P"), (x: 3, y: 4, label: "Q")))
+// (x: (1, 3), y: (2, 4), labels: ("P", "Q"))
+#scatter-plot(points)
+
+// JSON array of [x, y, size] arrays
+#let bubbles = load-bubble(((1, 2, 5), (3, 4, 8)))
+// (x: (1, 3), y: (2, 4), size: (5, 8))
+#bubble-chart(bubbles)
+
+// JSON array of {"name", "value", "parent"} objects; a JSON null parent is none in Typst
+#let tree = load-hierarchy((
+  (name: "All", value: 100, parent: none),
+  (name: "A", value: 60, parent: "All"),
+  (name: "B", value: 40, parent: "All"),
+))
+// (name: "All", value: 100, children: ((name: "A", value: 60), (name: "B", value: 40)))
+#sunburst-chart(tree)
+```
+
+### Sorting, trimming and totals
+
+- `sort-data(data, descending: false)` orders a simple data dictionary by value, smallest first. With `descending: true` the largest comes first.
+- `top-n(data, n)` keeps the `n` largest values, largest first.
+- `aggregate(data, fn: "sum")` turns multi-series data into simple data by combining the series at each label. `fn` is `"sum"`, `"mean"`, `"max"` or `"min"`; any other value sums.
+- `percent-of-total(data)` replaces each value with its share of the total, in percent and rounded to one decimal. Data whose values total 0 is returned unchanged.
+
+```typst
+#let sales = (labels: ("Q1", "Q2", "Q3", "Q4"), values: (120, 340, 90, 210))
+
+#let ranked = sort-data(sales, descending: true)
+// (labels: ("Q2", "Q4", "Q1", "Q3"), values: (340, 210, 120, 90))
+#let best = top-n(sales, 2)
+// (labels: ("Q2", "Q4"), values: (340, 210))
+#let shares = percent-of-total(sales)
+// (labels: ("Q1", "Q2", "Q3", "Q4"), values: (15.8, 44.7, 11.8, 27.6))
+
+#let products = (
+  labels: ("Q1", "Q2"),
+  series: ((name: "A", values: (10, 20)), (name: "B", values: (30, 40))),
+)
+#let totals = aggregate(products)
+// (labels: ("Q1", "Q2"), values: (40, 60))
+#let averages = aggregate(products, fn: "mean")
+// (labels: ("Q1", "Q2"), values: (20.0, 30.0))
+
+#bar-chart(best)
+```
+
+### Layout and legend helpers
+
+- `page-grid(items, cols: 2, rows: 4, col-gutter: 8pt, row-gutter: 4pt)` places an array of charts in a grid of `cols` by `rows` cells per page and adds a page break between pages. `examples/showcase.typ` uses it.
+- `resolve-size(width, height, size)` turns a `width` and a `height` into lengths. Each can be a length, a ratio, a relative length or `auto`. The result is `(width: ..., height: ...)`, clamped to the region `size` that `layout` gives, less the padding of a chart container. Use it when you draw your own chart.
+- `draw-gradient-legend(min-val, max-val, palette, theme)` draws a vertical colour bar with the minimum and maximum as labels. `palette` is a palette name such as `"viridis"` or an array of colours, and `theme` is a resolved theme such as `themes.default`. The legend measures text, so call it inside `context`.
+- `draw-size-legend(sizes, max-radius, max-value, theme)` draws one reference circle per `(value, label)` pair of `sizes`, for a bubble chart.
+
 ## Color Palette
 
 The default theme uses Tableau 10 colors. You can access colors from any theme via the `get-color` function:
