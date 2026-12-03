@@ -1,5 +1,5 @@
 // dual-axis.typ - Dual Y-axis line chart
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-with-grid, get-color
 #import "../validate.typ": validate-dual-axis-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis
@@ -49,8 +49,7 @@
 ) = context {
   layout(size => {
   validate-dual-axis-data(data, "dual-axis-chart")
-  let grid-overrides = if show-grid != auto { (show-grid: show-grid) } else { none }
-  let t = _resolve-ctx(theme, overrides: grid-overrides)
+  let t = _resolve-with-grid(theme, show-grid)
   let line-width = if line-width == auto { t.stroke-thick } else { line-width }
   let (width, height) = resolve-size(width, height, size, n: data.labels.len(), theme: t)
   let (labels, ls, rs) = (data.labels, data.left, data.right)

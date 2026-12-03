@@ -35,6 +35,19 @@
   pad: pad, marks: marks,
 )
 
+/// The value axis of a chart whose bars or stems start at zero: the range always includes
+/// the zero baseline. `pad` is the room value labels past negative ends need below the axis start.
+///
+/// - lo (int, float): Smallest value
+/// - hi (int, float): Largest value
+/// - title (none, content): Axis title
+/// - pad (length): Room below the axis start when the range goes below zero
+/// -> dictionary
+#let baseline-axis(lo, hi, title, pad: 0pt) = {
+  let (lo, hi) = (calc.min(0, lo), calc.max(0, hi))
+  value-axis(lo, if lo == hi { 1 } else { hi }, title: title, pad: (lo: if lo < 0 { pad } else { 0pt }))
+}
+
 /// A categorical axis with one label per category.
 ///
 /// `mode: "slots"` gives every category an equal slot and centres its mark in it

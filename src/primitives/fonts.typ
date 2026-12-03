@@ -39,6 +39,13 @@
   result
 }
 
+/// Whether two `(x, y, w, h)` boxes overlap.
+///
+/// - a (dictionary): First box, with `x`, `y`, `w` and `h`
+/// - b (dictionary): Second box
+/// -> bool
+#let boxes-overlap(a, b) = a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+
 /// Pins a label to its placement point by vertical alignment, independent of
 /// the surrounding document's font size.
 ///

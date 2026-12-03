@@ -1,9 +1,9 @@
 // boxplot.typ - Box-and-whisker plot
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-with-grid, get-color
 #import "../validate.typ": validate-boxplot-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis, category-axis, value-text, compact-text
-#import "../primitives/layout.typ": resolve-size, spread-labels
+#import "../primitives/layout.typ": resolve-size, spread-labels, boxes-overlap
 
 /// Renders a box-and-whisker plot for comparing distributions.
 ///
@@ -43,8 +43,7 @@
 ) = context {
   layout(size => {
   validate-boxplot-data(data, "box-plot")
-  let grid-overrides = if show-grid != auto { (show-grid: show-grid) } else { none }
-  let t = _resolve-ctx(theme, overrides: grid-overrides)
+  let t = _resolve-with-grid(theme, show-grid)
   let stroke-width = if stroke-width == auto { t.stroke-mid } else { stroke-width }
   let (width, height) = resolve-size(width, height, size, n: data.labels.len(), theme: t)
   let (labels, boxes) = (data.labels, data.boxes)
@@ -104,7 +103,6 @@
         let sums = boxes.map(b => (b.max, b.q3, b.median, b.q1, b.min))
         let n = boxes.len()
         let pitch = p.X.pitch
-        let hit(a, b) = a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
         let sw = stroke-width
 
         // texts.at(level).at(box).at(kind), and their widths at the base size
@@ -163,7 +161,7 @@
                 if r.x < (if pos == "beside" { p.x0 } else { 0pt }) or r.x + r.w > width { continue }
                 if r.y < 0pt or (pos == "below" and r.y + r.h > p.y1) { continue }
                 let near = range(calc.max(i - 1, 0), calc.min(i + 2, n))
-                if near.any(j => solids.at(j).any(o => hit(o, r)) or placed.at(j).any(o => hit(o, r))) { continue }
+                if near.any(j => solids.at(j).any(o => boxes-overlap(o, r)) or placed.at(j).any(o => boxes-overlap(o, r))) { continue }
                 placed.at(i).push(r)
                 items.push((x: x, y: yc, txt: texts.at(level).at(i).at(k), size: size))
                 break

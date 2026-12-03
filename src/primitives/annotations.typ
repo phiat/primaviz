@@ -1,9 +1,6 @@
 // annotations.typ - Overlay annotations for cartesian charts
 
-#import "fonts.typ": spread-labels
-
-// Whether two `(x, y, w, h)` boxes overlap.
-#let _hit(a, b) = a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+#import "fonts.typ": spread-labels, boxes-overlap
 
 // A full line of text of `size` (ascender to descender).
 #let _line-h(size) = measure(text(size: size, top-edge: "ascender", bottom-edge: "descender")[Ag]).height
@@ -145,7 +142,7 @@
     for (c, k) in (0, 1, -1, 2, -2, 3, -3).enumerate() {
       let r = (x: b.x, y: b.y + k * step, w: b.w, h: b.h)
       if r.y < y-start - 6pt or r.y + r.h > y-start + chart-height + 6pt { continue }
-      let cost = 100 * placed.filter(o => _hit(o, r)).len() + c
+      let cost = 100 * placed.filter(o => boxes-overlap(o, r)).len() + c
       if cost < best.cost { best = (cost: cost, dy: k * step) }
       if cost < 100 { break }
     }

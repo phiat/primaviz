@@ -226,6 +226,14 @@
   result
 }
 
+/// Resolves the theme for a chart that takes its own `show-grid` argument: a bool
+/// overrides the theme's setting, `auto` keeps it.
+///
+/// - user-theme (none, dictionary): Explicit theme overrides
+/// - show-grid (auto, bool): The chart's `show-grid` argument
+/// -> dictionary
+#let _resolve-with-grid(user-theme, show-grid) = _resolve-ctx(user-theme, overrides: if show-grid != auto { (show-grid: show-grid) } else { none })
+
 // Whether a theme draws on a dark surface. Judged by perceived lightness,
 // not by `background` merely being set: a custom white background is light.
 #let _is-dark(theme) = (

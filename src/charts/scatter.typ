@@ -1,7 +1,7 @@
 // scatter.typ - Scatter plot and bubble chart
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-with-grid, get-color
 #import "../util.typ": nonzero, label-len, format-label
-#import "../primitives/layout.typ": try-fit-label, resolve-size
+#import "../primitives/layout.typ": try-fit-label, resolve-size, boxes-overlap
 #import "../validate.typ": validate-scatter-data, validate-multi-scatter-data, validate-bubble-data, validate-multi-bubble-data
 #import "../primitives/frame.typ": cartesian-frame
 #import "../primitives/axes.typ": value-axis
@@ -23,7 +23,6 @@
 }
 
 // Resolves the theme with the chart's own `show-grid` override applied.
-#let _scatter-theme(theme, show-grid) = _resolve-ctx(theme, overrides: if show-grid != auto { (show-grid: show-grid) } else { none })
 
 // Radius bubbles are drawn at: the largest bubble never takes over the plot (its
 // diameter stays under about 36% of the plot height, `height` less the room the
@@ -32,9 +31,6 @@
   let hi = calc.min(max-radius, (height - 6 * t.axis-label-size) * 0.18, width * 0.12)
   (hi: hi, lo: calc.min(min-radius, hi * 0.5))
 }
-
-// Whether two `(x, y, w, h)` boxes overlap.
-#let _hit(a, b) = a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
 
 // Spot for a label of `w` x `h` beside bubble `b`: the nearest of eight directions,
 // tried at three distances, that stays in `bounds`, clear of the `taken` label boxes
@@ -54,7 +50,7 @@
       let box = (x: x, y: y, w: w, h: h)
       let cost = k * 50 + i
       if x < bounds.left or y < bounds.top or x + w > bounds.right or y + h > bounds.bottom { cost += 3000 }
-      cost += 10000 * taken.filter(o => _hit(o, box)).len()
+      cost += 10000 * taken.filter(o => boxes-overlap(o, box)).len()
       for o in all {
         if o.i == b.i { continue }
         let (nx, ny) = (calc.min(calc.max(o.px, x), x + w), calc.min(calc.max(o.py, y), y + h))
@@ -118,7 +114,7 @@
 ) = context {
   layout(size => {
   validate-scatter-data(data, "scatter-plot")
-  let t = _scatter-theme(theme, show-grid)
+  let t = _resolve-with-grid(theme, show-grid)
   let (width, height) = resolve-size(width, height, size, n: 10, theme: t)
   let points = if type(data) == dictionary { data.x.zip(data.y) } else { data }
   let point-color = if color != none { color } else { get-color(t, 0) }
@@ -168,7 +164,7 @@
 ) = context {
   layout(size => {
   validate-multi-scatter-data(data, "multi-scatter-plot")
-  let t = _scatter-theme(theme, show-grid)
+  let t = _resolve-with-grid(theme, show-grid)
   let (width, height) = resolve-size(width, height, size, n: 10, theme: t)
   let series = data.series
   let axes = _xy-axes(series.map(s => s.points).join(), point-size / 2 + 1pt, x-label, y-label)
@@ -225,7 +221,7 @@
 ) = context {
   layout(size => {
   validate-bubble-data(data, "bubble-chart")
-  let t = _scatter-theme(theme, show-grid)
+  let t = _resolve-with-grid(theme, show-grid)
   let (width, height) = resolve-size(width, height, size, n: 10, theme: t)
   let points = if type(data) == dictionary {
     data.x.zip(data.y).zip(data.size).map(p => (p.at(0).at(0), p.at(0).at(1), p.at(1)))
@@ -275,7 +271,7 @@
           // (the text box has to sit inside the outline, not on it)
           let half = (in-w / 2 / 1pt, fit.size * 0.5 / 1pt)
           let inside-ok = fit.fits and calc.sqrt(half.at(0) * half.at(0) + half.at(1) * half.at(1)) * 1pt <= b.radius - 0.75pt
-          if inside-ok and not taken.any(o => _hit(o, box-in)) {
+          if inside-ok and not taken.any(o => boxes-overlap(o, box-in)) {
             inside.push((px: b.px, py: b.py, lbl: lbl, size: fit.size, w: in-w))
             taken.push(box-in)
           } else {
@@ -345,7 +341,7 @@
 ) = context {
   layout(size => {
   validate-multi-bubble-data(data, "multi-bubble-chart")
-  let t = _scatter-theme(theme, show-grid)
+  let t = _resolve-with-grid(theme, show-grid)
   let (width, height) = resolve-size(width, height, size, n: 10, theme: t)
   let series = data.series
   let points = series.map(s => s.points).join()

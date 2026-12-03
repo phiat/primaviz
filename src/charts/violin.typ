@@ -1,5 +1,5 @@
 // violin.typ - Violin plot (distribution shape visualization)
-#import "../theme.typ": _resolve-ctx, get-color
+#import "../theme.typ": _resolve-with-grid, get-color
 #import "../util.typ": nonzero
 #import "../validate.typ": validate-violin-data
 #import "../primitives/frame.typ": cartesian-frame
@@ -45,8 +45,7 @@
 ) = context {
   layout(size => {
   validate-violin-data(data, "violin-plot")
-  let grid-overrides = if show-grid != auto { (show-grid: show-grid) } else { none }
-  let t = _resolve-ctx(theme, overrides: grid-overrides)
+  let t = _resolve-with-grid(theme, show-grid)
   let (width, height) = resolve-size(width, height, size, n: data.labels.len(), theme: t)
   let (labels, datasets) = (data.labels, data.datasets)
 
