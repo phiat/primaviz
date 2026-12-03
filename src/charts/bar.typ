@@ -131,7 +131,7 @@
   let n = values.len()
   let (width, height) = resolve-size(width, height, size, n: n, theme: t)
   let errs = normalize-errors(errors, n)
-  let strs = values.map(v => value-text(v, t))
+  let strs = if show-values { values.map(v => value-text(v, t)) }
 
   // The axis covers the error bars too
   let lo = calc.min(..values.enumerate().map(((i, v)) => v - if errs != none { errs.at(i).low } else { 0 }))
@@ -148,7 +148,7 @@
     p => {
       let (px, py) = (p.px, p.py)
       let bw = _slot-cap(t, p.X.pitch * bar-width)
-      let vsize = fit-label-size(strs, p.X.pitch, t.value-label-size)
+      let vsize = if show-values { fit-label-size(strs, p.X.pitch, t.value-label-size) }
       let err-stroke = t.stroke-thin + if error-color != auto { error-color } else { t.text-color }
       for (i, val) in values.enumerate() {
         let cx = px(i)
@@ -165,7 +165,7 @@
         }
 
         // Value label sits just beyond the bar end (and its error bar)
-        if show-values and vsize != none {
+        if vsize != none {
           let above = val >= 0
           let reach = if errs != none { if above { errs.at(i).high } else { errs.at(i).low } } else { 0 }
           let end = py(val + if above { reach } else { -reach })

@@ -159,7 +159,7 @@
   let n = values.len()
   let (width, height) = resolve-size(width, height, size, n: n, theme: t)
   let errs = normalize-errors(errors, n)
-  let strs = values.map(v => value-text(v, t))
+  let strs = if show-values { values.map(v => value-text(v, t)) }
   let color = get-color(t, 0)
 
   // The axis covers the error bars too
@@ -198,10 +198,10 @@
         }
       }
 
-      let vsize = fit-label-size(strs, p.X.pitch, t.value-label-size)
+      let vsize = if show-values { fit-label-size(strs, p.X.pitch, t.value-label-size) }
       for (i, pt) in points.enumerate() {
         if show-points { _dot(pt, point-size, color, t) }
-        if show-values and vsize != none {
+        if vsize != none {
           let lift = if show-points { point-size / 2 } else { 0pt }
           place(left + top, dx: pt.at(0) - p.X.pitch / 2, dy: pt.at(1) - lift - t.label-offset,
             pin(width: p.X.pitch, align: center + bottom, text(size: vsize, fill: t.text-color)[#strs.at(i)]))

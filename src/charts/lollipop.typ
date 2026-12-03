@@ -47,7 +47,7 @@
   let (labels, values) = (norm.labels, norm.values)
   if values.len() == 0 { return }
   let (width, height) = resolve-size(width, height, size, n: values.len(), theme: t)
-  let strs = values.map(v => value-text(v, t))
+  let strs = if show-values { values.map(v => value-text(v, t)) }
 
   cartesian-frame(width, height, t,
     x: category-axis(labels, title: x-label),
@@ -56,12 +56,12 @@
     reserve: (top: if show-values { t.value-label-size + t.label-offset } else { 0pt }),
     p => {
       let (px, py) = (p.px, p.py)
-      let vsize = fit-label-size(strs, p.X.pitch, t.value-label-size)
+      let vsize = if show-values { fit-label-size(strs, p.X.pitch, t.value-label-size) }
       for (i, val) in values.enumerate() {
         let (cx, y-end, color) = (px(i), py(val), get-color(t, i))
         place(left + top, line(start: (cx, py(0)), end: (cx, y-end), stroke: color + stem-width))
         place-dot(cx, y-end, dot-size / 2, fill: color)
-        if show-values and vsize != none {
+        if vsize != none {
           let above = val >= 0
           place(left + top, dx: cx - p.X.pitch / 2, dy: y-end + (if above { -1 } else { 1 }) * (dot-size / 2 + t.label-offset),
             pin(width: p.X.pitch, align: center + if above { bottom } else { top },
