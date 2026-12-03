@@ -1,7 +1,7 @@
 // test-util.typ — Assertions on the pure helpers in util.typ: contrast, colour ramps,
 // error normalisation, nice ticks, the tick labels of the horizontal charts and the calendar
 
-#import "../src/util.typ": format-number, contrast-ratio, contrast-text, lerp-color, heat-color, normalize-errors, nice-ticks, day-of-week
+#import "../src/util.typ": own-digits, format-number, format-label, contrast-ratio, contrast-text, lerp-color, heat-color, normalize-errors, nice-ticks, day-of-week
 #import "../src/primitives/rows.typ": linear-x-ticks
 #import "../src/primitives/axes.typ": tick-labels
 #import "../src/theme.typ": default-theme
@@ -26,6 +26,38 @@
 #assert.eq(ascii(format-number(-123, digits: 0, mode: "plain")), "-123")
 #assert.eq(ascii(format-number(-12.5, digits: 1, mode: "percent")), "-12.5%")
 #assert.eq(format-number(15000, digits: 1, mode: "si"), "15k")
+
+// format-label: "auto" returns the chart's own text, the other string modes call
+// format-number with the digits the chart gives, a function gets `digits: auto`
+#let label-of(mode, v, digits: 1) = ascii(format-label(v, (number-format: mode), "own", digits: digits))
+#assert.eq(label-of("auto", 1234.5), "own")
+#assert.eq(label-of("auto", -15000), "own")
+#assert.eq(label-of("si", 1234.5), "1.2k")
+#assert.eq(label-of("si", 15000), "15k")
+#assert.eq(label-of("si", -1234.5), "-1.2k")
+#assert.eq(label-of("si", -15000), "-15k")
+#assert.eq(label-of("comma", 1234.5), "1,234.5")
+#assert.eq(label-of("comma", 1234.5, digits: 0), "1,235")
+#assert.eq(label-of("comma", 15000), "15,000")
+#assert.eq(label-of("comma", -1234.5), "-1,234.5")
+#assert.eq(label-of("comma", -15000), "-15,000")
+#assert.eq(label-of("plain", 1234.5), "1234.5")
+#assert.eq(label-of("plain", 1234.5, digits: 0), "1235")
+#assert.eq(label-of("plain", 15000), "15000")
+#assert.eq(label-of("plain", -1234.5), "-1234.5")
+#assert.eq(label-of("percent", 1234.5), "1234.5%")
+#assert.eq(label-of("percent", 15000), "15000%")
+#assert.eq(label-of("percent", -1234.5), "-1234.5%")
+#assert.eq(label-of("percent", 7, digits: 0), "7%")
+#assert.eq(format-label(1234.5, (number-format: "comma"), "own"), format-number(1234.5, digits: 1, mode: "comma"))
+#assert.eq(format-label(1234.5, (number-format: (v, digits: auto) => [#digits #v]), "own"), [#auto #1234.5])
+
+== own-digits
+#assert.eq(own-digits(12), 0)
+#assert.eq(own-digits(5.0), 0)
+#assert.eq(own-digits(7.25), 2)
+#assert.eq(own-digits(-3.5), 1)
+#assert.eq(own-digits(0.12345), 3)
 
 == contrast-ratio and contrast-text
 // WCAG: black on white is 21:1, a colour on itself is 1:1, the ratio is symmetric

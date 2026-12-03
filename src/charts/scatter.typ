@@ -70,9 +70,9 @@
 // Size legend below a bubble chart: three reference circles.
 #let _bubble-size-legend(size-label, size-max, max-radius, t) = if size-label != none {
   let ref-sizes = (
-    (size-max, format-label(size-max, t, str(calc.round(size-max)))),
-    (calc.round(size-max * 0.5), format-label(calc.round(size-max * 0.5), t, str(calc.round(size-max * 0.5)))),
-    (calc.round(size-max * 0.15), format-label(calc.round(size-max * 0.15), t, str(calc.round(size-max * 0.15)))),
+    (size-max, format-label(size-max, t, str(calc.round(size-max)), digits: 0)),
+    (calc.round(size-max * 0.5), format-label(calc.round(size-max * 0.5), t, str(calc.round(size-max * 0.5)), digits: 0)),
+    (calc.round(size-max * 0.15), format-label(calc.round(size-max * 0.15), t, str(calc.round(size-max * 0.15)), digits: 0)),
   )
   draw-size-legend(ref-sizes, max-radius, size-max, t, title: size-label)
 }

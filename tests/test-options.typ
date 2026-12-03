@@ -123,3 +123,47 @@
   title: "rings value / max, function format", theme: fr-all,
 )
 #metric-card(value: 1234.5, label: "Revenue", delta: 12.5, theme: fr-all)
+
+#pagebreak()
+== Number format strings, numbers a chart prints itself
+// The string modes of `number-format` apply to the same labels as a function does:
+// "comma" below on every chart, "si" on one. Values are large enough for the modes to show.
+#let comma = (number-format: "comma")
+#heatmap(
+  (rows: ("R1", "R2"), cols: ("C1", "C2"), values: ((12500.5, 2000), (-1500, 40000))),
+  cell-size: 45pt, title: "heatmap cells, comma", theme: comma,
+)
+#correlation-matrix(
+  (labels: ("A", "B"), values: ((1.0, -0.5), (-0.5, 1.0))),
+  title: "correlation matrix, comma", theme: comma,
+)
+#gauge-chart(6500, max-val: 10000, title: "gauge, comma", theme: comma)
+#radar-chart(
+  (labels: ("A", "B", "C", "D"), series: ((name: "S1", values: (5500, 8000, 6200, 12000)),)),
+  title: "radar scale and axis values, comma", theme: comma,
+)
+#radial-bar-chart((labels: ("A", "B", "C"), values: (8500, 6200, 3000)), show-values: true, title: "radial bar, comma", theme: comma)
+#bubble-chart(
+  (x: (1, 2, 3), y: (10, 20, 15), size: (5000, 12000, 25000)),
+  size-label: "Size", title: "bubble size legend, comma", theme: comma,
+)
+#sankey-chart(
+  (nodes: ("A", "B", "C"), flows: ((from: 0, to: 1, value: 15000), (from: 0, to: 2, value: 2500))),
+  show-values: true, title: "sankey, comma", theme: comma,
+)
+#parliament-chart((labels: ("A", "B", "C"), values: (1200, 950, 700)), title: "parliament, comma", theme: comma)
+#ring-progress(
+  ((name: "Move", value: 7500, max: 10000), (name: "Stand", value: 1250.5, max: 12000)),
+  title: "rings value / max, comma", theme: comma,
+)
+#metric-card(value: 1234567.5, label: "Revenue", delta: 12.5, theme: comma)
+#metric-card(value: 1234567.5, label: "format argument wins", format: "si", theme: comma)
+#sankey-chart(
+  (nodes: ("A", "B", "C"), flows: ((from: 0, to: 1, value: 15000), (from: 0, to: 2, value: 2500))),
+  show-values: true, title: "sankey, si", theme: (number-format: "si"),
+)
+#heatmap(
+  (rows: ("a", "b"), cols: ("x", "y"), values: ((1500, 2000), (3000, 40000))),
+  cell-size: 40pt, title: "gradient legend, comma", theme: comma,
+)
+#gauge-chart(1, min-val: 0.25, max-val: 2.75, title: "gauge scale ends keep their decimals, comma", theme: comma)
