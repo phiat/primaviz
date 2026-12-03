@@ -42,8 +42,8 @@
 /// `category-label-min-size` (5pt unless set) and are thinned only below that.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (auto, length): Chart height; `auto` gives every row room for its label
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height; `auto` gives every row room for its label
 /// - bar-height (float): Bar thickness as fraction of slot (0 to 1)
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
@@ -87,8 +87,8 @@
 /// Renders a vertical bar chart with one bar per category.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - bar-width (float): Bar width as fraction of slot (0 to 1)
 /// - title (none, content): Optional chart title
 /// - show-values (bool): Display value labels above bars
@@ -184,8 +184,8 @@
 /// Renders a grouped bar chart with multiple series side by side.
 ///
 /// - data (dictionary): Dict with `labels` and `series` (each with `name` and `values`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show series legend
@@ -241,8 +241,8 @@
 /// Renders a stacked bar chart with series values stacked vertically.
 ///
 /// - data (dictionary): Dict with `labels` and `series` (each with `name` and `values`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show series legend
@@ -296,8 +296,8 @@
 /// - data (dictionary): Dict with `labels` (x-axis categories) and `groups`
 ///   (array of dicts each with `name` and `segments`, where each segment has
 ///   `name` and `values`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show segment legend

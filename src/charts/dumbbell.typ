@@ -15,8 +15,8 @@
 ///
 /// - data (dictionary): Must contain `labels`, `start-values`, `end-values`,
 ///   and optionally `start-label` and `end-label`.
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - dot-size (auto, length): Diameter of endpoint dots; `auto` scales with the theme's `base-size` (1.25x, 10pt in the default theme)

@@ -13,8 +13,8 @@
 /// every tick on the left lines up with a tick on the right.
 ///
 /// - data (dictionary): `labels`, `left` and `right` series (`name`, `values`)
-/// - width (auto, length): Chart width
-/// - height (auto, length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-points (bool): Draw point markers

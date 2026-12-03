@@ -9,8 +9,8 @@
 ///
 /// - data (dictionary): Dict with `labels` and `boxes` (each with `min`, `q1`, `median`, `q3`, `max`,
 ///   and optional `outliers` array of values outside the whiskers)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - box-width (float): Box width as fraction of slot (0 to 1)

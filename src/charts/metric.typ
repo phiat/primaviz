@@ -104,7 +104,7 @@
 ///
 /// - metrics (array): Array of dictionaries, each passed as arguments to `metric-card`.
 ///   Keys: `value`, `label`, and optionally `delta`, `trend`, `format`.
-/// - width (length): Total row width
+/// - width (length, ratio, relative): Total row width
 /// - gap (length): Space between cards
 /// - theme (none, dictionary): Theme overrides
 /// -> content

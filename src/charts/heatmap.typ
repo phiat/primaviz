@@ -86,7 +86,7 @@
 /// Renders a heatmap grid with color-coded cells.
 ///
 /// - data (dictionary): Dict with `rows` (row labels), `cols` (column labels), and `values` (2D array)
-/// - cell-size (length): Width and height of each cell
+/// - cell-size (auto, length): Width and height of each cell; `auto` is the theme's `cell-size`
 /// - title (none, content): Optional chart title
 /// - show-values (bool): Display numeric values inside cells
 /// - palette (str, array): Color palette name or array of color stops. Append `"-r"` to reverse named palettes.
@@ -270,7 +270,7 @@
 /// Renders a correlation matrix as a symmetric heatmap with configurable palette.
 ///
 /// - data (dictionary): Dict with `labels` and `values` (2D symmetric array, -1 to 1 range)
-/// - cell-size (length): Width and height of each cell
+/// - cell-size (auto, length): Width and height of each cell; `auto` is the golden ratio times the theme's `cell-size`
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display correlation values inside cells

@@ -14,7 +14,7 @@
 /// - data (dictionary): Must contain `tasks` array. Each task is a dict with
 ///   `name` (str), `start` (int), `end` (int), and optional `group` (str).
 ///   Optional `time-labels` array for custom x-axis labels.
-/// - width (length): Chart width
+/// - width (auto, length, ratio, relative): Chart width
 /// - height (auto, length): Chart height. If `auto`, computed from task count.
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title

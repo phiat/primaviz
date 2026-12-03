@@ -15,7 +15,7 @@
 /// - data (dictionary): Must contain `events` array. Each event is a dict with
 ///   `date` (str), `title` (str), and optional `description` (str) and
 ///   `category` (str) for color coding.
-/// - width (length): Chart width
+/// - width (auto, length, ratio, relative): Chart width
 /// - event-gap (auto, length): Vertical spacing between events; `auto` scales with the theme's `base-size` (7.5x, 60pt in the default theme)
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title

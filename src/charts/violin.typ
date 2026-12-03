@@ -15,8 +15,8 @@
 /// - data (dictionary): Dict with `labels` (array of str) and `datasets`
 ///   (array of arrays of numbers). Each dataset is the raw observations for
 ///   the corresponding label.
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-box (bool): Draw a small box-plot (median + IQR) inside each violin

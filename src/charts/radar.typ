@@ -16,7 +16,7 @@
 ///
 /// - data (dictionary): Dict with `labels` (axis names) and `series` (each with `name` and `values`)
 /// - size (length): Diameter of the radar chart
-/// - axis-max-value (none, number): Fixed maximum for every axis; `none` uses the largest data value
+/// - axis-max-value (none, int, float): Fixed maximum for every axis; `none` uses the largest data value
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-legend (bool): Show series legend

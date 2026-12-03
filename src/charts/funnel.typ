@@ -20,8 +20,8 @@
 /// stages left unlabelled, spread evenly with the first and last kept.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display numeric values on segments

@@ -13,8 +13,8 @@
 /// `max-val`. Either way the x ticks sit on bin edges.
 ///
 /// - values (array): Array of numeric data values to bin
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - bins (auto, int): Number of bins; `auto` uses Sturges' rule

@@ -104,7 +104,7 @@
 /// - target (int, float): The target/comparative value shown as a vertical marker
 /// - ranges (array): Three ascending thresholds defining poor, satisfactory, and good zones
 /// - width (length): Chart width
-/// - height (auto, length): Chart height (bar thickness); `auto` scales with the theme's `base-size` (3.75x, 30pt in the default theme)
+/// - height (auto, length, ratio, relative): Chart height (bar thickness); `auto` scales with the theme's `base-size` (3.75x, 30pt in the default theme)
 /// - title (none, content, str): Optional label shown to the left
 /// - label (none, content, str): Optional secondary label below the title
 /// - show-target (bool): Whether to draw the target marker

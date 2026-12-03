@@ -153,7 +153,7 @@
 /// - title (none, content): Optional label above the bar
 /// - show-value (bool): Display percentage text on the bar
 /// - color (none, color): Override fill color
-/// - background (color): Track background color
+/// - background (auto, color): Track background color; `auto` shades the theme's background (`luma(230)` when the theme has none)
 /// - rounded (bool): Use rounded ends
 /// - theme (none, dictionary): Theme overrides
 /// -> content
@@ -215,7 +215,7 @@
 /// - show-value (bool): Display percentage text in the center
 /// - stroke-width (length): Thickness of the ring stroke
 /// - color (none, color): Override ring color
-/// - background (color): Track background color
+/// - background (auto, color): Track background color; `auto` shades the theme's background (`luma(230)` when the theme has none)
 /// - theme (none, dictionary): Theme overrides
 /// -> content
 #let circular-progress(
@@ -268,7 +268,7 @@
 /// - show-values (bool): Display numeric values beside bars
 /// - max-val (auto, int, float): Maximum scale value; `auto` uses the data maximum
 /// - color (none, auto, color): Fill of the bars. `none` (default): the theme's first colour for every bar, the labels say which is which. A colour: that colour. `auto`: the next palette colour for each bar
-/// - background (color): Track background color
+/// - background (auto, color): Track background color; `auto` shades the theme's background (`luma(230)` when the theme has none)
 /// - theme (none, dictionary): Theme overrides
 /// -> content
 #let progress-bars(

@@ -27,8 +27,8 @@
 ///
 /// - data (dictionary): Must contain a `words` array of dictionaries,
 ///   each with `text` (string) and `weight` (number) keys.
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - min-size (length): Font size for the lowest-weight word
 /// - max-size (length): Font size for the highest-weight word
 /// - color (none, auto, color): `none` (default): the theme's first colour, paler for lighter words. A colour: that colour for every word. `auto`: a palette colour per word

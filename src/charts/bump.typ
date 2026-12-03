@@ -19,8 +19,8 @@
 ///
 /// - data (dictionary): Dict with `labels` (time periods) and `series`
 ///   (each with `name` and `values` representing rankings per period)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - dot-size (length): Diameter of point markers at each period

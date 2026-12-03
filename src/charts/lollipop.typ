@@ -14,8 +14,8 @@
 /// where a cleaner look is desired.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - dot-size (length): Diameter of the dot at the end of each stem
 /// - stem-width (auto, length): Thickness of the stem line; `auto` uses the theme's `stroke-thick`
 /// - title (none, content): Optional chart title
@@ -83,8 +83,8 @@
 /// theme's `category-label-min-size` (5pt unless set) and thins them only below that.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (auto, length): Chart height; `auto` gives every row room for its label
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height; `auto` gives every row room for its label
 /// - dot-size (length): Diameter of the dot at the end of each stem
 /// - stem-width (auto, length): Thickness of the stem line; `auto` uses the theme's `stroke-thick`
 /// - title (none, content): Optional chart title

@@ -99,8 +99,8 @@
 /// Renders a single-series line chart.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - show-points (bool): Draw data point markers
 /// - show-values (bool): Display value labels at data points
@@ -219,8 +219,8 @@
 /// Renders a multi-series line chart with a shared axis.
 ///
 /// - data (dictionary): Dict with `labels` and `series` (each with `name` and `values`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-points (bool): Draw data point markers

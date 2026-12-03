@@ -14,8 +14,8 @@
 /// Renders a single-series area chart with a filled region below the line.
 ///
 /// - data (dictionary, array): Label-value pairs as dict or array of tuples
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-line (bool): Draw the line on top of the filled area
@@ -89,8 +89,8 @@
 /// Renders a stacked area chart with multiple series layered cumulatively.
 ///
 /// - data (dictionary): Dict with `labels` and `series` (each with `name` and `values`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-lines (bool): Draw boundary lines between series

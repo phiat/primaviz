@@ -19,8 +19,8 @@
 ///   - `right-values` (array): Numeric values for the right side
 ///   - `left-label` (string, optional): Name of the left side
 ///   - `right-label` (string, optional): Name of the right side
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - show-values (bool): Display value labels at bar ends

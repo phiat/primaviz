@@ -80,8 +80,8 @@
 /// Renders a scatter plot of x-y data points.
 ///
 /// - data (array, dictionary): Array of `(x, y)` tuples or dict with `x` and `y` arrays
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - x-label (none, content): X-axis title
 /// - y-label (none, content): Y-axis title
@@ -136,8 +136,8 @@
 /// Renders a multi-series scatter plot with color-coded point groups.
 ///
 /// - data (dictionary): Dict with `series` array, each containing `name` and `points` (array of `(x, y)`)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - x-label (none, content): X-axis title
@@ -189,8 +189,8 @@
 /// Renders a bubble chart where each point has an x, y, and size dimension.
 ///
 /// - data (array, dictionary): Array of `(x, y, size)` tuples or dict with `x`, `y`, `size` arrays
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - x-label (none, content): X-axis title
@@ -315,8 +315,8 @@
 ///
 /// - data (dictionary): Dict with `series` array, each containing `name` and
 ///   `points` (array of `(x, y, size)` tuples)
-/// - width (length): Chart width
-/// - height (length): Chart height
+/// - width (auto, length, ratio, relative): Chart width
+/// - height (auto, length, ratio, relative): Chart height
 /// - title (none, content): Optional chart title
 /// - subtitle (none, content): Optional subtitle below the title
 /// - x-label (none, content): X-axis title
